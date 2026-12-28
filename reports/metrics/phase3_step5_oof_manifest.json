@@ -1,0 +1,71 @@
+{
+  "phase": "phase3_step5_oof",
+  "n_splits": 5,
+  "split_scheme": "StratifiedKFold_within_train_months_0_4",
+  "calibration_touched": false,
+  "lr_scaling": "MaxAbsScaler_fold_local",
+  "lr_convergence_by_fold": [
+    {
+      "fold": 0,
+      "converged": true
+    },
+    {
+      "fold": 1,
+      "converged": true
+    },
+    {
+      "fold": 2,
+      "converged": true
+    },
+    {
+      "fold": 3,
+      "converged": true
+    },
+    {
+      "fold": 4,
+      "converged": true
+    }
+  ],
+  "models": [
+    {
+      "run_id": "logreg_l2_unweighted_C1",
+      "oof_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_step5_oof/logreg_l2_unweighted_C1_oof_train.npz",
+      "roc_auc": 0.8737955383744548,
+      "pr_auc": 0.12534762526166487,
+      "log_loss": 0.04360847784319017,
+      "brier": 0.009233876342041477,
+      "ece_15": 0.00028437845994064255,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "lgbm_unweighted",
+      "oof_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_step5_oof/lgbm_unweighted_oof_train.npz",
+      "roc_auc": 0.8925540565575194,
+      "pr_auc": 0.14522980330023968,
+      "log_loss": 0.04222612878651508,
+      "brier": 0.009169432832942772,
+      "ece_15": 0.0016229580669937403,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "xgb_unweighted",
+      "oof_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_step5_oof/xgb_unweighted_oof_train.npz",
+      "roc_auc": 0.8970322580114272,
+      "pr_auc": 0.15836137156583194,
+      "log_loss": 0.04144945096766855,
+      "brier": 0.009043317673418807,
+      "ece_15": 0.0007422275494531711,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "mlp_torch_unweighted",
+      "oof_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_step5_oof/mlp_torch_unweighted_oof_train.npz",
+      "roc_auc": 0.8810898281155431,
+      "pr_auc": 0.12994925125390605,
+      "log_loss": 0.043176378594258095,
+      "brier": 0.009219736586756951,
+      "ece_15": 0.0010456720959094192,
+      "has_nonfinite": false
+    }
+  ]
+}

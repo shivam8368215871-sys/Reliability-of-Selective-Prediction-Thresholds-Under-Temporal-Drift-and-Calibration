@@ -1,0 +1,2 @@
+dataset,original_rows,final_rows,columns,fraud_count,fraud_rate,duplicates_removed,cross_month_duplicate_groups,memory_before_MB,memory_after_MB
+BAF_Base,1000000,1000000,33,11029,0.011029,0,0,459.40489196777344,109.67496871948242

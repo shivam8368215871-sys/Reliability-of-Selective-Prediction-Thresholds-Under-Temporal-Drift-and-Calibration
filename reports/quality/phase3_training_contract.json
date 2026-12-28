@@ -1,0 +1,26 @@
+{
+  "project": "SAER",
+  "phase": 3,
+  "dataset": "BAF Base",
+  "feature_count": 51,
+  "target": "fraud_bool",
+  "seeds": [
+    42,
+    123,
+    2025,
+    2026,
+    2027
+  ],
+  "splits": {
+    "train": "months 0-4",
+    "calibration": "month 5",
+    "test_w1": "month 6",
+    "test_w2": "month 7"
+  },
+  "rules": {
+    "preprocessor_refit": false,
+    "calibration_used_for_training": false,
+    "test_used_for_training": false,
+    "test_used_for_tuning": false
+  }
+}

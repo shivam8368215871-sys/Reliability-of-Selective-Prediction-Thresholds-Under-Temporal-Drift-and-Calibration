@@ -1,0 +1,11 @@
+check,passed
+train_before_calibration,True
+calibration_before_test1,True
+test1_before_test2,True
+unique_ids_across_splits,True
+no_target_in_features,True
+no_row_id_in_features,True
+no_month_in_features,True
+train_only_preprocessing,True
+fraud_labels_complete,True
+row_ids_unique,True

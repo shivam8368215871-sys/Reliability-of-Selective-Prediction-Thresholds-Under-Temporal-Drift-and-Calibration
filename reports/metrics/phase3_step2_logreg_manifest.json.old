@@ -1,0 +1,128 @@
+{
+  "phase": "phase3_step2",
+  "feature_count": 51,
+  "preprocessor_refit": false,
+  "tuned_on_test": false,
+  "runs": [
+    {
+      "run_id": "logreg_l2_unweighted_C1",
+      "params": {
+        "penalty": "l2",
+        "C": 1.0,
+        "class_weight": null,
+        "solver": "saga",
+        "random_state": 42,
+        "n_iter": 500
+      },
+      "train_seconds": 218.89,
+      "model_path": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/logreg_l2_unweighted_C1.joblib",
+      "splits": {
+        "calibration": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_unweighted_C1_calibration.npz",
+          "roc_auc": 0.7044879990502353,
+          "pr_auc": 0.0364682469644106,
+          "log_loss": 0.06570560415887289,
+          "brier": 0.011826974644343327,
+          "ece_15": 0.013756132902641934,
+          "prob_min": 1.6739001136465298e-05,
+          "prob_max": 0.3277405129130717,
+          "prob_mean": 0.025579568925233585,
+          "logit_min": -10.997752424809297,
+          "logit_max": -0.7184222313713456,
+          "has_nonfinite": false,
+          "infer_seconds": 0.01
+        },
+        "test_w1": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_unweighted_C1_test_w1.npz",
+          "roc_auc": 0.7148182544908883,
+          "pr_auc": 0.043403856554857304,
+          "log_loss": 0.07435035381512381,
+          "brier": 0.013601782349364487,
+          "ece_15": 0.018893787075451845,
+          "prob_min": 4.540642472796293e-05,
+          "prob_max": 0.31162860828928673,
+          "prob_mean": 0.032298860664683404,
+          "logit_min": -9.999811541641696,
+          "logit_max": -0.7925163850959894,
+          "has_nonfinite": false,
+          "infer_seconds": 0.007
+        },
+        "test_w2": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_unweighted_C1_test_w2.npz",
+          "roc_auc": 0.6927559264548454,
+          "pr_auc": 0.06966985291712793,
+          "log_loss": 0.10099459886226869,
+          "brier": 0.01744503724188293,
+          "ece_15": 0.04705885551916695,
+          "prob_min": 4.0353907115689724e-05,
+          "prob_max": 0.4192617523441262,
+          "prob_mean": 0.061688487649774144,
+          "logit_min": -10.117781982590461,
+          "logit_max": -0.3258047028123523,
+          "has_nonfinite": false,
+          "infer_seconds": 0.006
+        }
+      }
+    },
+    {
+      "run_id": "logreg_l2_balanced_C1",
+      "params": {
+        "penalty": "l2",
+        "C": 1.0,
+        "class_weight": "balanced",
+        "solver": "saga",
+        "random_state": 42,
+        "n_iter": 500
+      },
+      "train_seconds": 220.605,
+      "model_path": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/logreg_l2_balanced_C1.joblib",
+      "splits": {
+        "calibration": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_balanced_C1_calibration.npz",
+          "roc_auc": 0.7384892655474811,
+          "pr_auc": 0.04687134632491915,
+          "log_loss": 3.277917996569413,
+          "brier": 0.8526308138567076,
+          "ece_15": 0.9107208049578387,
+          "prob_min": 0.008991735452620095,
+          "prob_max": 0.9999596455125086,
+          "prob_mean": 0.9225458512607311,
+          "logit_min": -4.702417001485183,
+          "logit_max": 10.117767599966916,
+          "has_nonfinite": false,
+          "infer_seconds": 0.008
+        },
+        "test_w1": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_balanced_C1_test_w1.npz",
+          "roc_auc": 0.7626460714057223,
+          "pr_auc": 0.06062439611597656,
+          "log_loss": 3.212386418222689,
+          "brier": 0.8388566925944074,
+          "ece_15": 0.9008543289346881,
+          "prob_min": 0.005023223846606792,
+          "prob_max": 0.9999722851273619,
+          "prob_mean": 0.9142594025239196,
+          "logit_min": -5.2886474682364355,
+          "logit_max": 10.493513655261417,
+          "has_nonfinite": false,
+          "infer_seconds": 0.009
+        },
+        "test_w2": {
+          "pred_path": "/home/shivam/Documents/Selective Gurde/SAER/reports/predictions/phase3_baselines/logreg_l2_balanced_C1_test_w2.npz",
+          "roc_auc": 0.7588007775556904,
+          "pr_auc": 0.06912069994759217,
+          "log_loss": 2.856986779601538,
+          "brier": 0.8027035663925696,
+          "ece_15": 0.8781310563960746,
+          "prob_min": 0.007415990928912826,
+          "prob_max": 0.9999364122826391,
+          "prob_mean": 0.8928765723342426,
+          "logit_min": -4.8966730477946685,
+          "logit_max": 9.66302663978579,
+          "has_nonfinite": false,
+          "infer_seconds": 0.007
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "phase": "phase6_diagnosis_and_error_analysis",
+  "status": "COMPLETE",
+  "source_phase5_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/registry/phase5_summary.csv",
+  "source_is_per_seed": false,
+  "risk_column_note": "Mapped from risk_mean when source is pre-aggregated summary.",
+  "alpha_target": 0.005,
+  "prevalence_by_split": {
+    "calibration": 0.01182504630289215,
+    "test_w1": 0.013405073589231566,
+    "test_w2": 0.014745515938167962
+  },
+  "outputs": {
+    "disaggregated_summary_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/phase6_diagnosis/phase6_disaggregated_summary.csv",
+    "weighting_breakdown_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/phase6_diagnosis/phase6_weighting_breakdown.csv",
+    "calibrator_breakdown_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/phase6_diagnosis/phase6_calibrator_breakdown.csv",
+    "feature_drift_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/phase6_diagnosis/phase6_feature_drift_psi_ks.csv",
+    "failure_attribution_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/phase6_diagnosis/phase6_failure_attribution.csv",
+    "plots": [
+      "calibrator_scarcity_panel.png",
+      "feature_drift_psi_top15.png",
+      "risk_coverage_curves.png",
+      "violation_rate_heatmap.png"
+    ]
+  },
+  "decline_rate_audit": {
+    "status": "backfilled_from_logs",
+    "note": "Backfilled from matching evaluation logs where keys aligned."
+  }
+}

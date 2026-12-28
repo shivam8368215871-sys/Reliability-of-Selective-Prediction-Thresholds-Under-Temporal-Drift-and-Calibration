@@ -1,0 +1,29 @@
+{
+  "version": "v2.0-saer-complete",
+  "dataset_scope": "BAF",
+  "source_is_per_seed": true,
+  "primary_per_seed_summary": "phase5_real_per_seed_tail_summary.csv",
+  "proxy_quarantine": "phase5_per_seed.csv is bootstrap_proxy_from_disagg (diagnostic only; 100 fixed nulls documented)",
+  "phase8_caveat": "select-only threshold tuning; pi_t uses oracle_pi_check ablation; negative joint result vs fixed",
+  "files": {
+    "figures/calibrator_scarcity_panel.png": "d7ceb7141b2875f1db8f54b4f589a2feae5d73844d9bbf8eddb2d2d4abbb924c",
+    "figures/calibrator_scarcity_panel_captioned.png": "9438650850c3548e03c278c1c56a218e72166baf49f6daf567262d0b3bda74ff",
+    "figures/captions.md": "88dc47145991c677b6b7bec6857e08a78bfb87194a966a79c362f6af0ff4a01d",
+    "figures/feature_drift_psi_top15.png": "35f4a7b99b0e9782bc78d28ecc25d4faa42efa5ff7e899d2e9ad88c37a44e787",
+    "figures/feature_drift_psi_top15_captioned.png": "46b57e679e275db69ce6849f8e1ac057d7c866392f63880017bfd55d34e77fdd",
+    "figures/risk_coverage_curves.png": "9dd1271bc1e81bb4b1085641d42178aff8a1844a9a1052e253c0ce0c0dfddccf",
+    "figures/risk_coverage_curves_captioned.png": "b7a115de5cf4cc6149ab55360039368bf28ce0104b6852408b4e0427c8655830",
+    "figures/risk_coverage_curves_clean.png": "27a3dfc9037cb75c2d1baf11955056ede87cd4a27cbfaf3b9ca7bf102b332ea8",
+    "figures/violation_rate_heatmap.png": "b887ad19d183adcf07a2d1522bdb452b6b295d57ead0810b8d789723e344bde7",
+    "figures/violation_rate_heatmap_captioned.png": "f386b68919167a72b28ed955f53874dbdd8b9534fda53f05f8384a3cc2b31753",
+    "figures/violation_rate_heatmap_clean.png": "e85987d394aa7f1275e65033950801bc27c45e804bd48ada2de443d85fd638f1",
+    "metric_reconciliation.csv": "3a32257969e95df4c9bee413da0c36cee2972420992ae43650468d9a54638abb",
+    "phase4_xgb_platt_anchor.csv": "2f986e949c9031a01762a58f8cb68583b4940a24578e7c8384a834daa753f7f1",
+    "phase5_per_seed.csv": "2ece28195c23779931bf24c0e33ed3901c1b06f935616b2af0be801ff2d2b912",
+    "phase5_per_seed_tail_summary.csv": "c4a7368951a94777b9d9114c3488994a19e10c7a5490ae82f6bab71c57599546",
+    "phase5_real_per_seed_tail_summary.csv": "4d84b4d73b1e8c209322b548ab302040c3aeaf3535e7290d7130b5205d8e30d1",
+    "phase8_saer_adapt_ablation.csv": "62ee9d72cb9cd0d54407ec2110251fdc4313284996e93050ae2e3b5da3d9b52b",
+    "phase8_saer_adapt_sweep.csv": "3d9e3bdfe07cb53f33685db3cce0e0eb63c79ae436bacb570d965581ed360821",
+    "report.md": "2d6ae5dde180c5b111e2178c22167c7e68dd380408923a3c2139c4ce44983208"
+  }
+}

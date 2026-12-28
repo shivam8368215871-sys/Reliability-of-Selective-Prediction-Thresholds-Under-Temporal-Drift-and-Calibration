@@ -1,0 +1,5 @@
+split,rows,features,fraud_cases,legitimate_cases,fraud_rate_percent,format,row_match
+train,675666,51,6740,668926,0.9975,CSR,True
+calibration,119323,51,1411,117912,1.1825,CSR,True
+test_w1,108168,51,1450,106718,1.3405,CSR,True
+test_w2,96843,51,1428,95415,1.4746,CSR,True

@@ -1,0 +1,129 @@
+{
+  "alpha": 0.005,
+  "decline_precision": 0.5,
+  "delta": 0.1,
+  "class_alpha": 0.1,
+  "fixed": [
+    0.005,
+    0.5
+  ],
+  "seed": 42,
+  "month5_split": "stratified 50/50: fit calibrator / select thresholds",
+  "tuned_on_test": false,
+  "models": [
+    "xgb_unweighted",
+    "xgb_pos_weighted",
+    "lgbm_unweighted",
+    "lgbm_pos_weighted",
+    "mlp_torch_unweighted",
+    "mlp_torch_pos_weighted",
+    "logreg_l2_unweighted_C1",
+    "logreg_l2_balanced_C1"
+  ],
+  "calibrator_params": {
+    "xgb_unweighted": {
+      "none": {},
+      "temperature": {
+        "T": 1.0930279247890646
+      },
+      "platt": {
+        "a": 0.9561285559554578,
+        "b": 0.1841386595205506
+      },
+      "isotonic": {
+        "knots": 68
+      }
+    },
+    "xgb_pos_weighted": {
+      "none": {},
+      "temperature": {
+        "T": 0.7988630279076795
+      },
+      "platt": {
+        "a": 0.8642559566412791,
+        "b": -3.647161322432906
+      },
+      "isotonic": {
+        "knots": 86
+      }
+    },
+    "lgbm_unweighted": {
+      "none": {},
+      "temperature": {
+        "T": 1.099094452803681
+      },
+      "platt": {
+        "a": 0.9512215278587351,
+        "b": 0.1881612264209252
+      },
+      "isotonic": {
+        "knots": 70
+      }
+    },
+    "lgbm_pos_weighted": {
+      "none": {},
+      "temperature": {
+        "T": 0.9013493632493481
+      },
+      "platt": {
+        "a": 0.8507206123592584,
+        "b": -3.730281479121814
+      },
+      "isotonic": {
+        "knots": 102
+      }
+    },
+    "mlp_torch_unweighted": {
+      "none": {},
+      "temperature": {
+        "T": 1.1254561710009576
+      },
+      "platt": {
+        "a": 0.9456757267266082,
+        "b": 0.25757029818997035
+      },
+      "isotonic": {
+        "knots": 81
+      }
+    },
+    "mlp_torch_pos_weighted": {
+      "none": {},
+      "temperature": {
+        "T": 0.9767751126412325
+      },
+      "platt": {
+        "a": 0.9206040576728977,
+        "b": -4.157956378685376
+      },
+      "isotonic": {
+        "knots": 87
+      }
+    },
+    "logreg_l2_unweighted_C1": {
+      "none": {},
+      "temperature": {
+        "T": 1.125882386218232
+      },
+      "platt": {
+        "a": 1.012925584421317,
+        "b": 0.5664935003056988
+      },
+      "isotonic": {
+        "knots": 76
+      }
+    },
+    "logreg_l2_balanced_C1": {
+      "none": {},
+      "temperature": {
+        "T": 0.7593989076983458
+      },
+      "platt": {
+        "a": 0.9607085883155578,
+        "b": -3.9848001263286505
+      },
+      "isotonic": {
+        "knots": 74
+      }
+    }
+  }
+}

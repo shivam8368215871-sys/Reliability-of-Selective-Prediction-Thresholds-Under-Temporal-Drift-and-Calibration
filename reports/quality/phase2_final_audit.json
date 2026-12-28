@@ -1,0 +1,67 @@
+{
+  "dataset": "BAF_Base",
+  "original_rows": 1000000,
+  "final_rows": 1000000,
+  "expected_columns": 32,
+  "month_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "fraud_null_count": 0,
+  "exact_duplicates_removed": 0,
+  "cross_month_duplicate_groups": 0,
+  "cross_month_affected_rows": 0,
+  "memory_before_MB": 459.40489196777344,
+  "memory_after_MB": 109.67496871948242,
+  "train_months": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "calibration_months": [
+    5
+  ],
+  "test_windows": {
+    "test_w1": [
+      6
+    ],
+    "test_w2": [
+      7
+    ]
+  },
+  "label_delay_months": 1,
+  "calibration_percentages": [
+    100,
+    25,
+    10,
+    2
+  ],
+  "random_seeds": [
+    42,
+    123,
+    2025,
+    2026,
+    2027
+  ],
+  "leakage_checks": {
+    "train_before_calibration": true,
+    "calibration_before_test1": true,
+    "test1_before_test2": true,
+    "unique_ids_across_splits": true,
+    "no_target_in_features": true,
+    "no_row_id_in_features": true,
+    "no_month_in_features": true,
+    "train_only_preprocessing": true,
+    "fraud_labels_complete": true,
+    "row_ids_unique": true
+  },
+  "status": "PASS"
+}

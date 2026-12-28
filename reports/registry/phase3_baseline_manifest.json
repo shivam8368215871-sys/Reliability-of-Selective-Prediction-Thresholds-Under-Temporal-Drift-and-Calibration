@@ -1,0 +1,146 @@
+{
+  "phase": "phase3",
+  "status": "COMPLETE_FROZEN",
+  "leakage_checks": {
+    "tuned_on_test": false,
+    "preprocessor_refit": false,
+    "calibration_month5_untouched_in_step5_oof": true
+  },
+  "steps_completed": {
+    "step2_linear_baselines": true,
+    "step3_gbdt_baselines": true,
+    "step4_neural_backbone_pytorch_mlp": true,
+    "step4_sklearn_mlp_collapse_logged_as_superseded": true,
+    "step5_oof_5fold_stratified_train": true,
+    "step6_uncalibrated_drift_audit": true,
+    "step7_registry_frozen": true
+  },
+  "phase2_audit_reference": "reports/phase2_audit_manifest.json",
+  "source_manifests": [
+    "phase3_step2_logreg_manifest.json",
+    "phase3_step2_lgbm_manifest.json",
+    "phase3_step2_xgb_manifest.json",
+    "phase3_step2_mlp_torch_manifest.json"
+  ],
+  "outputs": {
+    "registry_table_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/registry/phase3_baseline_registry.csv",
+    "drift_audit_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/registry/phase3_step6_drift_audit.csv",
+    "oof_metrics_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/metrics/phase3_step5_oof_metrics.csv"
+  },
+  "artifacts_by_run": {
+    "lgbm_pos_weighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/lgbm_pos_weighted.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": false
+    },
+    "lgbm_unweighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/lgbm_unweighted.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": true
+    },
+    "logreg_l2_balanced_C1": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/logreg_l2_balanced_C1.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": false
+    },
+    "logreg_l2_unweighted_C1": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/logreg_l2_unweighted_C1.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": true
+    },
+    "mlp_torch_pos_weighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/mlp_torch_pos_weighted.pt",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": false
+    },
+    "mlp_torch_unweighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/mlp_torch_unweighted.pt",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": true
+    },
+    "xgb_pos_weighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/xgb_pos_weighted.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": false
+    },
+    "xgb_unweighted": {
+      "model_checkpoint": "/home/shivam/Documents/Selective Gurde/SAER/models/phase3_baselines/xgb_unweighted.joblib",
+      "split_preds_present": [
+        "calibration",
+        "test_w1",
+        "test_w2"
+      ],
+      "oof_present": true
+    }
+  },
+  "oof_summary": [
+    {
+      "run_id": "logreg_l2_unweighted_C1",
+      "total_seconds": 29.52,
+      "roc_auc": 0.8737955383744548,
+      "pr_auc": 0.1253476252616648,
+      "log_loss": 0.0436084778431901,
+      "brier": 0.0092338763420414,
+      "ece_15": 0.0002843784599406,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "lgbm_unweighted",
+      "total_seconds": 38.72,
+      "roc_auc": 0.8925540565575194,
+      "pr_auc": 0.1452298033002396,
+      "log_loss": 0.042226128786515,
+      "brier": 0.0091694328329427,
+      "ece_15": 0.0016229580669937,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "xgb_unweighted",
+      "total_seconds": 43.32,
+      "roc_auc": 0.8970322580114272,
+      "pr_auc": 0.1583613715658319,
+      "log_loss": 0.0414494509676685,
+      "brier": 0.0090433176734188,
+      "ece_15": 0.0007422275494531,
+      "has_nonfinite": false
+    },
+    {
+      "run_id": "mlp_torch_unweighted",
+      "total_seconds": 224.01,
+      "roc_auc": 0.8810898281155431,
+      "pr_auc": 0.129949251253906,
+      "log_loss": 0.043176378594258,
+      "brier": 0.0092197365867569,
+      "ece_15": 0.0010456720959094,
+      "has_nonfinite": false
+    }
+  ]
+}
