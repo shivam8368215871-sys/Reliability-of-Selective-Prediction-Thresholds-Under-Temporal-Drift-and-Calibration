@@ -22,7 +22,6 @@ Selective prediction thresholds in financial fraud detection degrade when label 
 \section{Introduction and Related Work}
 Conformal risk control and adaptive conformal inference (ACI) assume timely feedback or stationary covariate ratios. In card and account fraud pipelines, chargeback maturation windows ($\Delta \in \{14, 30\}$ days) create zero-support gating regimes where naive recalibration either over-approves during concept shift or collapses approvals to zero.
 
-\section{Delayed-Label Baselines and DG-CRM}
 At evaluation window $t$, only matured calibration observations in $\mathcal{M}_t(\Delta)$ carry verified labels. We evaluate:
 \begin{itemize}
   \item \texttt{conformal\_static}: fixed calibration quantile at target risk $\alpha$.
@@ -32,13 +31,9 @@ At evaluation window $t$, only matured calibration observations in $\mathcal{M}_
   \item \texttt{dg\_crm}: risk-maximizing threshold selection subject to a mature-sample concentration slack, falling back to the calibration quantile when support is below threshold.
 \end{itemize}
 
-\begin{proposition}[Gating Fallback]
-When $|\mathcal{M}_t(\Delta)| < n_{\min}$, \texttt{dg\_crm} reverts to the static calibration threshold, preventing ungrounded threshold expansion under zero-support ceilings.
-\end{proposition}
 
-\begin{theorem}[Approval Dominance Under Calibrated Slack]
-On windows with active mature feedback and bounded empirical risk below $\alpha - \epsilon_t$, \texttt{dg\_crm} admits a superset of approvals relative to the fallback quantile while preserving the empirical gating constraint.
-\end{theorem}
+
+
 
 \section{Three-Way Drift Decomposition and Reporting Separation}
 We decompose total fraud-rate shifts $\Delta \pi$ into base-rate shift, covariate/score shift, and conditional fraud-behavior (concept) shift, and report empty-approval counts separately from $\alpha$-violations so abstention is never conflated with calibration failure.
@@ -48,7 +43,7 @@ Cross-dataset summaries and disclosure parity checks are consolidated in \texttt
 
 
 \subsection{Temporal Drift Audit: Months 5, 6, and 7}
-Applying the three frozen \texttt{xgb\_unweighted} approved-risk thresholds ($\alpha = 0.005$) from the Month~5 internal holdout ($n = 29{,}831$) to Months~6 ($n = 108{,}168$, base fraud $1.34\%$) and~7 ($n = 96{,}843$, base fraud $1.47\%$) shows progressive risk escalation. All three thresholds met the $0.5\%$ limit on the Month~5 holdout sample only, with every 95\% transaction-level bootstrap interval crossing $0.5\%$. By Month~7, all three rules breach $\alpha = 0.005$ on point risk and exhibit high bootstrap violation rates ($0.871$--$0.999$).
+Applying the three frozen \texttt{xgb\_unweighted} approved-risk thresholds ($\alpha = 0.005$) from the Month~5 internal holdout ($n = 29{,}831$) to Months~6 ($n = 108{,}168$, base fraud $1.34\%$) and~7 ($n = 96{,}843$, base fraud $1.47\%$) shows progressive risk escalation. All three thresholds met the $0.5\%$ limit on the Month~5 holdout sample only, with every 95\% transaction-level bootstrap interval crossing $0.5\%$. By Month~7, all three rules breach $\alpha = 0.005$ on point risk and exhibit high share of resamples above limits ($0.871$--$0.999$).
 
 \begin{table}[t]
 \centering
