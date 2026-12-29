@@ -1,0 +1,37 @@
+{
+  "BAF_v2_1": {
+    "dataset": "BAF_only",
+    "month_mapping": {
+      "train": "0-4",
+      "calibration": "5",
+      "test_w1": "6",
+      "test_w2": "7"
+    },
+    "month_5_holdout_status": "not_present_as_separate_post_test_w2_split_month_5_is_calibration",
+    "splits_evaluated": [
+      "test_w1",
+      "test_w2"
+    ],
+    "delta_label_delay_days": 30,
+    "ltt_disclosure": "Quantile/monthly BAF split gating; audit empirical coverage and fallback flags",
+    "phase8_saer_adapt_status": "dropped_from_headline_quarantined_oracle_pi_check",
+    "empty_approval_rule": "counted_separately_excluded_from_violation_denominator"
+  },
+  "IEEE_CIS_v2_1": {
+    "dataset": "IEEE_CIS_train_chronological",
+    "delta_label_delay_days": 30,
+    "cal_rows": 88581,
+    "cal_min_risk": 0.0,
+    "conformal_used_fallback": false,
+    "max_cols": 60,
+    "max_iter": 60,
+    "max_bins": 64,
+    "max_train_rows": 150000,
+    "test_note": "test_transaction.csv lacks ground-truth labels; test_w1/test_w2 are chronological tail slices of train_transaction.csv.",
+    "w1_span_days": 20.81,
+    "gap_w1_to_w2_days": 0.0,
+    "n_w1_mature_delta30_before_w2": 0,
+    "n_w1_mature_delta14_before_w2": 17836,
+    "shift_baseline_note": "Under quantile splitting, test_w1 spans ~20.81 days with 0.00-day gap before test_w2, so cross-window ACI/rolling recalibration is gated out at DELTA=30."
+  }
+}

@@ -1,0 +1,9 @@
+method,split,viol_at_100pct,viol_at_2pct,empty_approved_at_2pct,primary_failure_cause
+conformal,test_w1,0.0,0.0052083333333333,0.1135416666666666,mixed_drift_and_scarcity
+conformal,test_w2,0.0,0.0260416666666666,0.1135416666666666,mixed_drift_and_scarcity
+fixed,test_w1,0.0,0.0010416666666666,0.0520833333333333,mixed_drift_and_scarcity
+fixed,test_w2,0.0,0.0093749999999999,0.0520833333333333,mixed_drift_and_scarcity
+ltt,test_w1,0.2479166666666666,0.0479166666666666,0.471875,finite_sample_scarcity_dominant
+ltt,test_w2,0.8937499999999999,0.0614583333333333,0.471875,temporal_and_prevalence_drift_dominant
+point,test_w1,0.8,0.5229166666666667,0.0,temporal_and_prevalence_drift_dominant
+point,test_w2,0.9833333333333334,0.7729166666666667,0.0,temporal_and_prevalence_drift_dominant
