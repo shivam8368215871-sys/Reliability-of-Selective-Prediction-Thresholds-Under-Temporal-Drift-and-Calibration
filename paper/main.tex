@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases.
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases. Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a boosted-tree model (hgb).
 \end{abstract}
 
 \section{Introduction}
@@ -91,33 +91,22 @@ S.~Jesus et al.,
 
 
 \section{IEEE-CIS Cross-Dataset Results and Caveats}
-Applying the chronological audit to IEEE-CIS (\texttt{data/ieee/},
-\texttt{reports/ieee\_audit/}) does not reproduce the BAF risk-escalation
-count: across Month~7 point rules, $0/19$ cases exhibited a rise strictly
-above zero (compared with $74/105$ on BAF). High abstention
-(\texttt{empty} in $[0.2, 0.6]$) leaves several seed/split cells undefined,
-so BAF and IEEE-CIS are reported separately. Under these resource-bounded
-settings (\texttt{--max-cols 180} and a streaming \texttt{SGDClassifier}
-log-loss approximation for \texttt{logreg}), \texttt{margin\_pooled}
-remained below $\alpha = 0.005$ across \texttt{holdout} ($0.00428$),
-\texttt{test\_w1} ($0.00413$), and \texttt{test\_w2} ($0.00429$) with zero
-interval exceedances.
+The BAF rise in risk did not replicate on IEEE-CIS. With a boosted-tree model, approved risk under the pooled point rule stayed near 0.5\% from holdout through both later periods. A 0.4\% margin kept average risk below 0.5\%, but lowered approval by about 9 percentage points in the final period. This analysis uses one model, 180 features and five split seeds.
+
+Across Month~5 point rules, 0 of 15 hgb cases rose clearly above zero (in contrast to BAF). The logistic regression baseline (\texttt{logreg}) was excluded after inspection showed it approved nothing under the pooled point, margin, and Learn then Test rules, so averaging across models is omitted. IEEE-CIS evaluation periods are Months~4 and~5 (the earlier ``Month~7'' printout came from a script label). High abstention (\texttt{empty} in $[0.2, 0.6]$) still affects several seed/split cells, and the 0.4\% margin is reported strictly as a lower-risk / lower-approval operating point rather than a general fix for temporal drift.
 
 \begin{table}[t]
 \centering
-\caption{IEEE-CIS audit summary ($\alpha = 0.005$, \texttt{audit\_summary.csv}).}
-\begin{tabular}{llrrrr}
+\caption{IEEE-CIS \texttt{hgb}-only audit summary ($\alpha = 0.005$, Months~4--5; \texttt{logreg} excluded).}
+\begin{tabular}{lrrrr}
 \hline
-Rule & Split & Approve & Risk & $\Delta R$ & Empty \\
+Rule & Month 5 approval & Holdout risk & Month 4 risk & Month 5 risk \\
 \hline
-margin\_pooled & holdout & 0.211 & 0.00428 & -- & 0.50 \\
-margin\_pooled & test\_w1 & 0.223 & 0.00413 & -0.00015 & 0.50 \\
-margin\_pooled & test\_w2 & 0.216 & 0.00429 & +0.00001 & 0.50 \\
-ltt & test\_w2 & 0.187 & 0.00456 & -0.00001 & 0.60 \\
-aci\_style & test\_w2 & 0.256 & 0.00501 & -0.00000 & 0.50 \\
-rolling & test\_w2 & 0.257 & 0.00503 & +0.00002 & 0.50 \\
-point\_sel & test\_w1 & 0.318 & 0.01152 & +0.00285 & 0.20 \\
+Point, pooled & 52.2\% & 0.501\% & 0.515\% & 0.517\% \\
+Margin 0.4\%, pooled & 43.3\% & 0.428\% & 0.413\% & 0.429\% \\
+Learn then Test$^{*}$ & 37.4\% & 0.457\% & 0.459\% & 0.456\% \\
 \hline
+\multicolumn{5}{l}{\footnotesize $^{*}$Averages over 4 of 5 seeds; it approved nothing in the other.}
 \end{tabular}
 \end{table}
 
