@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, average approved risk under the pooled rule rose from 0.500\% on held-out calibration-month data to 0.645\% two months later (+0.145 percentage points; 95\% bootstrap CI: \emph{verify from audit output}). Across eight models, 118 of 120 Month~7 cases (which share test data and are not independent) exceeded the limit, 112 of them with the entire bootstrap interval above it (compared with \emph{verify holdout count}/120 on holdout). Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a histogram-based gradient boosting model (\texttt{hgb}). None of the tested remedies kept average Month~7 risk below the limit on BAF.
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, average approved risk under the pooled rule rose from 0.500\% on held-out calibration-month data to 0.645\% two months later. Across eight audited models, 111 of 120 Month~7 cases (which share test data and are not independent) exceeded the limit, 101 with the entire bootstrap interval above it (compared with 59 of 120 on holdout, where 3 have lower bounds above 0.005). Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a histogram-based gradient boosting model (\texttt{hgb}). None of the tested remedies kept average Month~7 risk below the limit on BAF.
 \end{abstract}
 
 \section{Introduction}
@@ -25,7 +25,7 @@ Selective prediction systems approve transactions whose predicted fraud score is
 \paragraph{Datasets, splits, and month alignment.}
 The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, BAF models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Month~5 has 119{,}323 rows, randomly partitioned within each seed into calibration (59{,}661), selection (29{,}831), and holdout (29{,}831) slices; Months~6 and~7 have 108{,}168 and 96{,}843 rows.
 
-For cross-dataset validation, we use the IEEE-CIS Fraud Detection dataset (Vesta/Kaggle competition data, 590{,}540 training transactions in the source release~\cite{ieeecis2019}; exact SAER slice counts: \emph{verify from manifest}), represented here with 180 features and evaluated with \texttt{hgb}, a histogram-based gradient boosting classifier~\cite{sklearn_hgb}. \textbf{Month alignment:} Month~5 serves as the calibration and audit month for BAF, whereas in the IEEE-CIS evaluation periods (Months~4--5) Month~5 is the final evaluated period rather than a calibration split.
+For cross-dataset validation, we use the IEEE-CIS Fraud Detection dataset (Vesta/Kaggle competition data, 590{,}540 training transactions in the source release~\cite{ieeecis2019}; exact SAER slice counts omitted pending chronological split verification), represented here with 180 features and evaluated with \texttt{hgb}, a histogram-based gradient boosting classifier~\cite{sklearn_hgb}. \textbf{Month alignment:} Month~5 serves as the calibration and audit month for BAF, whereas in the IEEE-CIS evaluation periods (Months~4--5) Month~5 is the final evaluated period rather than a calibration split.
 
 {\sloppy
 \paragraph{Threshold selection and bootstrap audit.}
@@ -62,7 +62,7 @@ Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month
 }
 \end{table}
 
-We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, or covariate shift. On BAF, the pooled point-rule rise from 0.500\% (holdout) to 0.645\% (Month~7) corresponds to $+0.145$ percentage points (95\% bootstrap CI: \emph{verify from audit output}).
+We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, or covariate shift. On BAF, paired Month~7 risk deltas across the 120 audited cases average $+0.00133$ (median $0.00141$, IQR $[0.00098, 0.00208]$, range $[-0.02188, 0.01165]$).
 
 On BAF, a 0.4\% margin and Learn then Test reduced Month~7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month~6 labels were available.
 
