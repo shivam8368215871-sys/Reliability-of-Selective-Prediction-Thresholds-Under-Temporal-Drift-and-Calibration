@@ -1,0 +1,15 @@
+{
+  "protocol_canonical_sha256": "c1017a0cc5df6fbd264b27f5d8acc29047fb9f43aa1a66158e0d2595ac9367f3",
+  "protocol_raw_sha256": "9048c418f0d0e81ef5fcf94511ff3a4e3e0a0d8d346244a36b91bdcec24ebf0a",
+  "ds3_oof_sha256": "5125f835389329c0678d6897086e94156eb110533b168bb3abbb55fd9a33b911",
+  "lags_evaluated": [
+    1,
+    2,
+    3
+  ],
+  "output_csv": "/home/shivam/Documents/Selective Gurde/SAER/reports/shift_decomposition/saer_completion_baseline_lag_sweep.csv",
+  "notes": {
+    "logreg_policy": "Retained strictly as failure-case diagnostic; use fit_working_linear_ieee for linear baseline.",
+    "ds3_ordering": "Row-index fallback (OpenML data_id=1597 omits Time)."
+  }
+}
