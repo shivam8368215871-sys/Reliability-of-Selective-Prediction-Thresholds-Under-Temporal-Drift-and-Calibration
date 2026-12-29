@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases. Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a boosted-tree model (hgb).
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases. Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a boosted-tree model (hgb). None of the tested remedies kept average Month 7 risk below the limit on BAF.
 \end{abstract}
 
 \section{Introduction}
@@ -65,35 +65,25 @@ Selective classification and risk-controlled thresholding build on Geifman and E
 Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
 
 \section{Future Work}
-Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Further work should also test additional datasets and longer horizons.
-
-\begin{thebibliography}{9}
+Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Further work should also test additional datasets and longer horizons. \begin{thebibliography}{9}
 \bibitem{geifman2017selective}
 Y.~Geifman and R.~El-Yaniv,
 ``Selective classification for deep neural networks,''
-\emph{Advances in Neural Information Processing Systems}, 2017.
-
-\bibitem{angelopoulos2024crc}
+\emph{Advances in Neural Information Processing Systems}, 2017. \bibitem{angelopoulos2024crc}
 A.~N. Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and T.~Schuster,
 ``Conformal risk control,''
-\emph{International Conference on Learning Representations (ICLR)}, 2024.
-
-\bibitem{dalpozzolo2014learned}
+\emph{International Conference on Learning Representations (ICLR)}, 2024. \bibitem{dalpozzolo2014learned}
 A.~Dal Pozzolo, O.~Caelen, Y.-A. Le Borgne, S.~Waterschoot, and G.~Bontempi,
 ``Learned lessons in credit card fraud detection from a practitioner perspective,''
-\emph{Expert Systems with Applications}, 2014.
-
-\bibitem{jesus2022turning}
+\emph{Expert Systems with Applications}, 2014. \bibitem{jesus2022turning}
 S.~Jesus et al.,
 ``Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,''
 \emph{NeurIPS Datasets and Benchmarks}, 2022.
 \end{thebibliography}
-
-
 \section{IEEE-CIS Cross-Dataset Results and Caveats}
 The BAF rise in risk did not replicate on IEEE-CIS. With a boosted-tree model, approved risk under the pooled point rule stayed near 0.5\% from holdout through both later periods. A 0.4\% margin kept average risk below 0.5\%, but lowered approval by about 9 percentage points in the final period. This analysis uses one model, 180 features and five split seeds.
 
-Across Month~5 point rules, 0 of 15 hgb cases rose clearly above zero (in contrast to BAF). The logistic regression baseline (\texttt{logreg}) was excluded after inspection showed it approved nothing under the pooled point, margin, and Learn then Test rules, so averaging across models is omitted. IEEE-CIS evaluation periods are Months~4 and~5 (the earlier ``Month~7'' printout came from a script label). High abstention (\texttt{empty} in $[0.2, 0.6]$) still affects several seed/split cells, and the 0.4\% margin is reported strictly as a lower-risk / lower-approval operating point rather than a general fix for temporal drift.
+Across Month~5 point rules, 0 of 15 hgb cases rose clearly above zero (in contrast to BAF). The logistic regression baseline (\texttt{logreg}) was excluded after inspection showed it approved nothing under the pooled point, margin, and Learn then Test rules, so averaging across models is omitted. IEEE-CIS evaluation periods are Months~4 and~5. High abstention (\texttt{empty} in $[0.2, 0.6]$) still affects several seed/split cells, and the 0.4\% margin is reported strictly as a lower-risk / lower-approval operating point rather than a general fix for temporal drift.
 
 \begin{table}[t]
 \centering
@@ -109,5 +99,7 @@ Learn then Test$^{*}$ & 37.4\% & 0.457\% & 0.459\% & 0.456\% \\
 \multicolumn{5}{l}{\footnotesize $^{*}$Averages over 4 of 5 seeds; it approved nothing in the other.}
 \end{tabular}
 \end{table}
+
+On BAF, a 0.4\% margin and Learn then Test reduced Month 7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month 6 labels were available.
 
 \end{document}
