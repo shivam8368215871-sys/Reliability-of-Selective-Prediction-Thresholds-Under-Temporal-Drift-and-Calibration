@@ -8,7 +8,39 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from baselines_delayed_conformal import select_threshold_by_approved_risk
+
+def select_threshold_by_approved_risk(
+    scores: np.ndarray,
+    labels: np.ndarray,
+    alpha: float,
+    min_approved: int = 1,
+) -> float:
+    """Select largest tau (most approvals) whose approved-set fraud rate <= alpha."""
+    scores = np.asarray(scores, dtype=float)
+    labels = np.asarray(labels, dtype=float)
+    order = np.argsort(scores)
+    s_sorted = scores[order]
+    y_sorted = labels[order]
+
+    cum_n = np.arange(1, len(s_sorted) + 1)
+    cum_fraud = np.cumsum(y_sorted)
+    cum_risk = cum_fraud / cum_n
+
+    # Group boundaries so thresholds sit between distinct score values.
+    is_last_of_tie = np.empty(len(s_sorted), dtype=bool)
+    is_last_of_tie[:-1] = s_sorted[:-1] != s_sorted[1:]
+    is_last_of_tie[-1] = True
+
+    valid = is_last_of_tie & (cum_n >= min_approved) & (cum_risk <= alpha)
+    if np.any(valid):
+        idx = int(np.flatnonzero(valid)[-1])
+        return float(s_sorted[idx])
+
+    eligible = np.flatnonzero(is_last_of_tie & (cum_n >= min_approved))
+    if len(eligible) == 0:
+        return float(np.min(s_sorted))
+    best_idx = int(eligible[int(np.argmin(cum_risk[eligible]))])
+    return float(s_sorted[best_idx])
 
 
 def tx_bootstrap_ci(

@@ -46,4 +46,25 @@ We decompose total fraud-rate shifts $\Delta \pi$ into base-rate shift, covariat
 \section{Artifacts and Current Status}
 Cross-dataset summaries and disclosure parity checks are consolidated in \texttt{reports/v2\_2\_paper/cross\_dataset\_pooled\_summary.csv}, \texttt{reports/v2\_2\_paper/disclosures\_parity.json}, and \texttt{reports/v2\_2\_paper/phase6\_failure\_attribution\_copy.csv}. Row-level \texttt{*_scored.csv} re-runs for \texttt{scripts/baselines\_delayed\_conformal.py} and \texttt{scripts/decompose\_drift\_failures.py} remain pending raw per-transaction exports.
 
+
+\subsection{Temporal Drift Audit: Months 5, 6, and 7}
+Applying the three frozen \texttt{xgb\_unweighted} approved-risk thresholds ($\alpha = 0.005$) from the Month~5 internal holdout ($n = 29{,}831$) to Months~6 ($n = 108{,}168$, base fraud $1.34\%$) and~7 ($n = 96{,}843$, base fraud $1.47\%$) shows progressive risk escalation. All three thresholds met the $0.5\%$ limit on the Month~5 holdout sample only, with every 95\% transaction-level bootstrap interval crossing $0.5\%$. By Month~7, all three rules breach $\alpha = 0.005$ on point risk and exhibit high bootstrap violation rates ($0.871$--$0.999$).
+
+\begin{table}[t]
+\centering
+\caption{Approved-set fraud risk progression across Month~5 holdout and out-of-time Months~6--7 (\texttt{xgb\_unweighted}, $\alpha = 0.005$).}
+\label{tab:drift_m5_m7}
+\begin{tabular}{llcccc}
+\toprule
+Rule & $\tau$ & M5 Holdout Risk & M6 Risk ($\Delta$) & M7 Risk ($\Delta$) & M7 Viol. Rate \\
+\midrule
+\texttt{cal\_approved\_risk\_rule} & 0.01977 & 0.00436 & 0.00475 (+0.00039) & 0.00528 (+0.00092) & 0.871 \\
+\texttt{sel\_approved\_risk\_rule} & 0.02305 & 0.00485 & 0.00514 (+0.00029) & 0.00567 (+0.00082) & 0.999 \\
+\texttt{pooled\_cal\_sel\_approved\_risk\_rule} & 0.02162 & 0.00462 & 0.00502 (+0.00040) & 0.00545 (+0.00083) & 0.968 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textit{Scope note:} Calibration/holdout splits are internal to \texttt{month == 5}; Month~6--7 scores were generated via \texttt{baf\_train\_only\_preprocessor.joblib} (\texttt{feature\_names\_in\_}=30, \texttt{n\_features\_in\_}=51) and should be cross-checked against \texttt{xgb\_unweighted\_calibration.npz} before final camera-ready lock.
+
 \end{document}
