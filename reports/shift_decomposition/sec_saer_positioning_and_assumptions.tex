@@ -1,0 +1,9 @@
+\section{Positioning, Assumptions, and Factor Attribution}
+\paragraph{OFAT decomposition.}
+Across BAF and IEEE-CIS, separating base-rate prevalence, covariate/score drift, and conditional fraud-behavior shifts clarifies why histogram alarms do not map uniformly to risk breaches. On ULB Credit Card (DS3, OpenML \texttt{data\_id=1597} row-index fallback), elevated score-PSI ($8.43$--$9.70$) reflects OOF tail compression rather than realized risk violations.
+
+\paragraph{Delayed-label observability and blind spots.}
+Under non-differential maturation, matured feedback $\hat{R}_t^{\mathrm{mat}}$ gates threshold and $\alpha_{\mathrm{target}}$ updates (clamped to $[\alpha_{\min}, \alpha_{\max}]$). Label-free monitors (PSI, approval deltas) can trigger \texttt{RED} escalation before labels arrive, but cannot identify pure conditional shifts $P(Y \mid X)$ that leave marginal score distributions unchanged.
+
+\paragraph{Model scope and related-work delta.}
+SAER pairs a frozen evaluation contract (\texttt{v1.0-frozen}, digest \texttt{c1017a0c...}) with decoupled drift alarms and matured-label control. Standard logistic regression on IEEE-CIS is retained strictly as a tie-collapse/calibration diagnostic rather than an operating baseline.

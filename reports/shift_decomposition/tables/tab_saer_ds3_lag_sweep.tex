@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{DS3 delay-sensitivity ablation across maturation lags (row-index fallback; distinct from frozen \texttt{tab:saer\_cross\_dataset}).}
+\label{tab:saer_ds3_lag_sweep}
+\begin{tabular}{rlrrrrr}
+\toprule
+Lag & State & Static Risk & Margin Risk & Ctrl Risk & Ctrl App & PSI \\
+\midrule
+1 & GREEN & 0.0193 & 0.0181 & 0.0013 & 1.000 & 0.244 \\
+1 & RED & 0.0166 & 0.0160 & 0.0003 & 0.988 & 0.299 \\
+2 & GREEN & 0.0193 & 0.0181 & 0.0013 & 1.000 & 0.244 \\
+2 & RED & 0.0166 & 0.0160 & 0.0079 & 0.661 & 0.299 \\
+3 & GREEN & 0.0193 & 0.0181 & 0.0193 & 0.005 & 0.244 \\
+3 & RED & 0.0166 & 0.0160 & 0.0079 & 0.661 & 0.299 \\
+\bottomrule
+\end{tabular}
+\vspace{1mm}
+\begin{minipage}{\linewidth}
+\footnotesize Compliance rates ($\hat{R}_t \le \alpha$): lag 1: 1.00, lag 2: 0.75, lag 3: 0.50.
+\end{minipage}
+\end{table}
