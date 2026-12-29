@@ -25,11 +25,7 @@ Selective prediction systems approve transactions whose predicted fraud score is
 The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Insert exact per-month and per-split row counts from the dataset manifest before camera-ready submission.
 
 \paragraph{Threshold selection and bootstrap audit.}
-We evaluate eight Phase~3 baselines:
-\texttt{xgb\_unweighted}, \texttt{xgb\_pos\_weighted}, \texttt{lgbm\_unweighted},
-\texttt{lgbm\_pos\_weighted}, \texttt{logreg\_l2\_unweighted\_C1},
-\texttt{logreg\_l2\_balanced\_C1}, \texttt{mlp\_torch\_unweighted}, and
-\texttt{mlp\_compact\_unweighted}.
+We evaluate eight Phase~3 baselines (\textsf{xgb\_unweighted}, \textsf{xgb\_pos\_weighted}, \textsf{lgbm\_unweighted}, \textsf{lgbm\_pos\_weighted}, \textsf{logreg\_l2\_unweighted\_C1}, \textsf{logreg\_l2\_balanced\_C1}, \textsf{mlp\_torch\_unweighted}, and \textsf{mlp\_compact\_unweighted}).
 For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is selected on the calibration/selection split for $\alpha = 0.005$ and audited with transaction-level bootstrap resamples (record exact seed and resample counts from your run config). Across 105 audited cases, point risk exceeded $\alpha$ in 103 cases, with the full interval above $\alpha$ in 97.
 
 \paragraph{Post-hoc exclusion of \texttt{mlp\_compact\_unweighted}.}
@@ -42,6 +38,7 @@ Holdout risk averaged near $0.5\%$, while Month~7 risk was mostly $0.55\%$--$0.7
 \centering
 \caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$). Replace placeholder Month~7 approval rates with exact values from your audit CSV.}
 \label{tab:multimodel_drift}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
 Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month~7 Approval \\
@@ -54,7 +51,8 @@ Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month
 \texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & TBD \\
 \texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & TBD \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, covariate shift, or label-delay effects.
