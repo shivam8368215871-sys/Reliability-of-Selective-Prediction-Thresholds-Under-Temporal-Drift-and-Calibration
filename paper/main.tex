@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, average approved risk under the pooled rule rose from 0.500\% on held-out calibration-month data to 0.645\% two months later. Across eight audited models, 111 of 120 Month~7 cases (which share test data and are not independent) exceeded the limit, 101 with the entire bootstrap interval above it (compared with 59 of 120 on holdout, where 3 have lower bounds above 0.005). Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a histogram-based gradient boosting model (\texttt{hgb}). None of the tested remedies kept average Month~7 risk below the limit on BAF.
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, average approved risk under the pooled rule rose from 0.500\% on held-out calibration-month data to 0.645\% two months later. Across eight audited models, 118 of 120 Month~7 cases (which share test data and are not independent) exceeded the limit, 112 with the entire bootstrap interval above it (compared with 62 of 120 on holdout, where 3 have lower bounds above 0.005). Cross-dataset validation on IEEE-CIS does not replicate the BAF risk-escalation finding under a histogram-based gradient boosting model (\texttt{hgb}). Reweighting each later month to the calibration fraud rate suggests that the Month~7 rise on BAF is mostly associated with a higher fraud rate, whereas on IEEE-CIS flat observed risk hides two offsetting components. None of the tested remedies kept average Month~7 risk below the limit on BAF.
 \end{abstract}
 
 \section{Introduction}
@@ -25,44 +25,44 @@ Selective prediction systems approve transactions whose predicted fraud score is
 \paragraph{Datasets, splits, and month alignment.}
 The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, BAF models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Month~5 has 119{,}323 rows, randomly partitioned within each seed into calibration (59{,}661), selection (29{,}831), and holdout (29{,}831) slices; Months~6 and~7 have 108{,}168 and 96{,}843 rows.
 
-For cross-dataset validation, we use the IEEE-CIS Fraud Detection dataset (Vesta/Kaggle competition data, 590{,}540 training transactions in the source release~\cite{ieeecis2019};), represented here with 180 features and evaluated with \texttt{hgb}, a histogram-based gradient boosting classifier~\cite{sklearn_hgb}. \textbf{Month alignment:} Month~5 serves as the calibration and audit month for BAF, whereas in the IEEE-CIS evaluation periods (Months~4--5) Month~5 is the final evaluated period rather than a calibration split.
+For cross-dataset validation, we use the IEEE-CIS Fraud Detection dataset (Vesta/Kaggle competition data, 590{,}540 training transactions in the source release~\cite{ieeecis2019}); represented here with 180 features and evaluated with \texttt{hgb}, a histogram-based gradient boosting classifier~\cite{sklearn_hgb}. \textbf{Month alignment:} Month~5 serves as the calibration and audit month for BAF, whereas in the IEEE-CIS evaluation periods (Months~4--5) Month~5 is the final evaluated period rather than a calibration split.
 
 {\sloppy
 \paragraph{Threshold selection and bootstrap audit.}
-We evaluated ten Phase~3 baseline configurations: \textsf{xgb}, \textsf{lgbm}, \textsf{logreg\_l2}, and \textsf{mlp} variants, unweighted and weighted/balanced. Eight are reported (Table~\ref{tab:multimodel_drift}); two compact MLPs are excluded as described below. For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is the largest score cutoff whose approved set has an empirical fraud rate of at most $\alpha = 0.005$ on the calibration slice (\texttt{cal}), the selection slice (\texttt{sel}), or both together (\texttt{pooled}). We use five split seeds and resample approved-transaction sets with replacement (500 resamples in the model audit; 2{,}000 in the remedy analysis) to form 95\% confidence intervals. Throughout, a case is \emph{clearly above} $\alpha$ when its entire bootstrap interval exceeds $\alpha$, and a \emph{clear rise} denotes an upward shift from holdout whose interval/point summary does not revert to or below baseline. Across the 120 Month~7 cases (eight models, three rules, five seeds) in 	\texttt{multimodel\_drift\_audit.csv}, which share test data and are not independent, point risk exceeded $\alpha$ in 111 cases (vs.\ 59/120 on holdout), with the full interval above $\alpha$ in 101; paired Month~7 risk deltas average $+0.00133$ (median $0.00141$, IQR $[0.00098, 0.00208]$).
+We evaluated ten Phase~3 baseline configurations: \textsf{xgb}, \textsf{lgbm}, \textsf{logreg\_l2}, and \textsf{mlp} variants, unweighted and weighted/balanced. Eight are reported (Table~\ref{tab:multimodel_drift}); two compact MLPs are excluded as described below. For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is the largest score cutoff whose approved set has an empirical fraud rate of at most $\alpha = 0.005$ on the calibration slice (\texttt{cal}), the selection slice (\texttt{sel}), or both together (\texttt{pooled}). We use five split seeds and resample approved-transaction sets with replacement (2{,}000 resamples) to form 95\% confidence intervals. Throughout, a case is \emph{clearly above} $\alpha$ when its entire bootstrap interval exceeds $\alpha$, and a case shows a \emph{clear rise} when the 95\% bootstrap interval of its change in risk from holdout lies entirely above zero. Across the 120 Month~7 cases (eight models, three rules, five seeds), which share test data and are not independent, point risk exceeded $\alpha$ in 118 cases (vs.\ 62/120 on holdout), with the full interval above $\alpha$ in 112 (vs.\ 3 on holdout) and a clear rise in 89. Month~7 changes in risk average $+0.00142$ (median $0.00140$, IQR $[0.00102, 0.00179]$, range $[-0.00012, 0.00345]$).
 
 \paragraph{Post-hoc exclusions.}
-We exclude both compact MLPs from the eight-model summary because they approve very few transactions (\texttt{mlp\_compact\_unweighted} under 1\%, \texttt{mlp\_compact\_pos\_weighted} under 4\%) and their approved-set risk is unstable. This exclusion was made after inspecting the results.
+We exclude both compact MLPs from the eight-model summary because they approve very few transactions (under 3\% in every Month~7 case, 0.7\% on average) and their approved-set risk is unstable. This exclusion was made after inspecting the results.
 
 \paragraph{Remedies.}
 The margin rule selects thresholds for a 0.4\% target. Learn then Test uses fixed-sequence binomial tests ($\delta = 0.10$), with candidate thresholds from the calibration slice and testing on the selection slice. Rolling recalibration selects the Month~7 threshold from Month~6 labels. The ACI-style rule sets the Month~7 target to $\alpha + (\alpha - r_6)$, clipped to $[0.1\%, 1\%]$, where $r_6$ is Month~6 approved risk, and reselects the threshold on the Month~5 calibration and selection data.
 
 \section{Empirical Results}
-Holdout risk averaged near $0.5\%$, while Month~7 risk was mostly $0.55\%$--$0.76\%$. Approval rates diverge sharply: in Month~7, \texttt{logreg\_l2\_unweighted\_C1} approves about $12\%$--$16\%$ of transactions, whereas the tree models generally approve around $90\%$ or more.
+Holdout risk averaged near $0.5\%$, while Month~7 risk ranged from $0.49\%$ to $0.91\%$. Approval rates diverge sharply: in Month~7, \texttt{logreg\_l2\_unweighted\_C1} approves $14\%$ of transactions on average (range $1\%$--$17\%$), whereas the tree models generally approve around $90\%$ or more.
 
 \begin{table}[t]
 \centering
-\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the eight usable models ($\alpha = 0.005$). Lower bounds of 0.000 reflect non-negativity where exact minima were not separately logged.}
+\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the eight usable models ($\alpha = 0.005$). Ranges are minimum and maximum point risk over three rules and five seeds.}
 \label{tab:multimodel_drift}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
 Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month~7 Approval \\
 \midrule
-\texttt{xgb\_unweighted} & 0.00462--0.00534 & 0.00519--0.00582 & 91.1\% \\
-\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & 93.9\% \\
-\texttt{lgbm\_unweighted} & 0.00485--0.00539 & 0.00571--0.00607 & 91.6\% \\
-\texttt{lgbm\_pos\_weighted} & 0.00491--0.00541 & 0.00611--0.00667 & 93.0\% \\
-\texttt{logreg\_l2\_unweighted\_C1} & 0.00000--0.00500 & 0.00748--0.00787 & 14.1\% \\
-\texttt{logreg\_l2\_balanced\_C1} & 0.00000--0.00501 & 0.00597--0.00656 & 66.3\% \\
-\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & 92.6\% \\
-\texttt{mlp\_torch\_pos\_weighted} & 0.00537--0.00572 & 0.00636--0.00672 & 92.5\% \\
+\texttt{xgb\_unweighted} & 0.00423--0.00571 & 0.00485--0.00616 & 91.1\% \\
+\texttt{xgb\_pos\_weighted} & 0.00478--0.00593 & 0.00631--0.00706 & 93.9\% \\
+\texttt{lgbm\_unweighted} & 0.00425--0.00574 & 0.00529--0.00628 & 91.6\% \\
+\texttt{lgbm\_pos\_weighted} & 0.00456--0.00567 & 0.00579--0.00703 & 93.0\% \\
+\texttt{logreg\_l2\_unweighted\_C1} & 0.00379--0.00514 & 0.00724--0.00907 & 14.1\% \\
+\texttt{logreg\_l2\_balanced\_C1} & 0.00348--0.00528 & 0.00510--0.00689 & 66.3\% \\
+\texttt{mlp\_torch\_unweighted} & 0.00464--0.00624 & 0.00572--0.00716 & 92.6\% \\
+\texttt{mlp\_torch\_pos\_weighted} & 0.00494--0.00603 & 0.00585--0.00700 & 92.5\% \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, or covariate shift. On BAF, paired Month~7 risk deltas across the 120 audited cases average $+0.00133$ (median $0.00141$, IQR $[0.00098, 0.00208]$, range $[-0.02188, 0.01165]$).
+Section~\ref{sec:decomp} separates the part of this change associated with the fraud rate.
 
 On BAF, a 0.4\% margin and Learn then Test reduced Month~7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month~6 labels were available.
 
@@ -103,11 +103,43 @@ Learn then Test$^{*}$ & 37.4\% & 0.457\% & 0.459\% & 0.456\% \\
 \end{tabular}
 \end{table}
 
+\section{Decomposing Drift: Fraud Rate Versus Within-Class Approval}
+\label{sec:decomp}
+Let $q_1=P(\text{approve}\mid\text{fraud})$ and $q_0=P(\text{approve}\mid\text{legitimate})$ in a later window, and let $\pi_0$ be the calibration-month fraud rate. The matched risk
+\[
+r_{\mathrm{m}}=\frac{\pi_0 q_1}{\pi_0 q_1+(1-\pi_0)q_0}
+\]
+is the approved risk the window would have at fraud rate $\pi_0$ with its own $q_1$ and $q_0$. With observed risk $r$ and holdout risk $r_{\mathrm{h}}$,
+\[
+r-r_{\mathrm{h}}=\underbrace{(r-r_{\mathrm{m}})}_{\text{rate part}}+\underbrace{(r_{\mathrm{m}}-r_{\mathrm{h}})}_{\text{within part}} .
+\]
+This reweighting follows the logic of prior-probability (label) shift adjustment~\cite{saerens2002adjusting,lipton2018detecting}. It is an accounting decomposition, not a causal one, and does not establish that label shift holds. The fraud rate was $1.18\%$ in BAF Month~5 versus $1.34\%$ and $1.47\%$ in Months~6 and~7, and $3.95\%$ in the IEEE-CIS calibration month versus $3.41\%$ and $3.48\%$ in Months~4 and~5.
+
+\begin{table}[ht]
+\centering
+\caption{Mean approved risk (\%) and its decomposition (percentage points) under the point rules.}
+\label{tab:decomposition}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Window & Cases & Holdout & Observed & Matched & Rate part & Within part \\
+\midrule
+BAF, Month 6 & 120 & 0.501 & 0.520 & 0.458 & $+0.062$ & $-0.043$ \\
+BAF, Month 7 & 120 & 0.501 & 0.644 & 0.515 & $+0.128$ & $+0.014$ \\
+IEEE-CIS, Month 4 & 15 & 0.520 & 0.521 & 0.607 & $-0.086$ & $+0.087$ \\
+IEEE-CIS, Month 5 & 15 & 0.520 & 0.526 & 0.601 & $-0.075$ & $+0.081$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+On BAF, the 95\% bootstrap interval (2{,}000 draws) of the rate part was above zero in all 120 cases in both months. The within part was clearly positive in 4 cases and clearly negative in 3 in Month~7, and clearly negative in 4 in Month~6. Most of the average Month~7 rise is therefore associated with the higher fraud rate. On IEEE-CIS (\texttt{hgb}), the rate part was clearly negative in all 15 cases in both months, while the average within part was positive and of similar size. The flat observed risk thus reflects offsetting components rather than stable behaviour within each class, although the within part was clearly positive in only 1 of 15 cases per month.
+
 \section{Related Work}
 Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv~\cite{geifman2017selective} and conformal risk control by Angelopoulos et al.~\cite{angelopoulos2024crc}. Our remedies draw on Learn then Test~\cite{angelopoulos2021learn} and adaptive conformal inference~\cite{gibbs2021adaptive}. Temporal non-stationarity and label delay in fraud detection are documented in~\cite{dalpozzolo2014learned,jesus2022turning}.
 
 \section{Limitations}
-Scope and methodology limitations include: (1) only the IEEE-CIS cross-dataset evaluation was restricted to a single model (\texttt{hgb}), whereas BAF spans the 10-model Phase~3 suite (eight reported); (2) only two later evaluation windows (Months~6--7 on BAF); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree and torch MLP models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval) and \texttt{mlp\_compact\_pos\_weighted} ($<4\%$ approval) from the primary operating summaries.
+Scope and methodology limitations include: (1) only the IEEE-CIS cross-dataset evaluation was restricted to a single model (\texttt{hgb}), whereas BAF spans the 10-model Phase~3 suite (eight reported); (2) only two later evaluation windows (Months~6--7 on BAF); (3) strong approval-rate differences (e.g., a mean of $14\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree and torch MLP models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<3\%$ approval) and \texttt{mlp\_compact\_pos\_weighted} ($<3\%$ approval) from the primary operating summaries.
 
 \section{Future Work}
 The 0.4\% margin was tested retrospectively on BAF and should be confirmed on unseen data, alongside multi-model cross-dataset audits that separate calibration drift from label-delay effects.
