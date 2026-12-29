@@ -89,4 +89,36 @@ S.~Jesus et al.,
 \emph{NeurIPS Datasets and Benchmarks}, 2022.
 \end{thebibliography}
 
+
+\section{IEEE-CIS Cross-Dataset Results and Caveats}
+Applying the chronological audit to IEEE-CIS (\texttt{data/ieee/},
+\texttt{reports/ieee\_audit/}) does not reproduce the BAF risk-escalation
+count: across Month~7 point rules, $0/19$ cases exhibited a rise strictly
+above zero (compared with $74/105$ on BAF). High abstention
+(\texttt{empty} in $[0.2, 0.6]$) leaves several seed/split cells undefined,
+so BAF and IEEE-CIS are reported separately. Under these resource-bounded
+settings (\texttt{--max-cols 180} and a streaming \texttt{SGDClassifier}
+log-loss approximation for \texttt{logreg}), \texttt{margin\_pooled}
+remained below $\alpha = 0.005$ across \texttt{holdout} ($0.00428$),
+\texttt{test\_w1} ($0.00413$), and \texttt{test\_w2} ($0.00429$) with zero
+interval exceedances.
+
+\begin{table}[t]
+\centering
+\caption{IEEE-CIS audit summary ($\alpha = 0.005$, \texttt{audit\_summary.csv}).}
+\begin{tabular}{llrrrr}
+\hline
+Rule & Split & Approve & Risk & $\Delta R$ & Empty \\
+\hline
+margin\_pooled & holdout & 0.211 & 0.00428 & -- & 0.50 \\
+margin\_pooled & test\_w1 & 0.223 & 0.00413 & -0.00015 & 0.50 \\
+margin\_pooled & test\_w2 & 0.216 & 0.00429 & +0.00001 & 0.50 \\
+ltt & test\_w2 & 0.187 & 0.00456 & -0.00001 & 0.60 \\
+aci\_style & test\_w2 & 0.256 & 0.00501 & -0.00000 & 0.50 \\
+rolling & test\_w2 & 0.257 & 0.00503 & +0.00002 & 0.50 \\
+point\_sel & test\_w1 & 0.318 & 0.01152 & +0.00285 & 0.20 \\
+\hline
+\end{tabular}
+\end{table}
+
 \end{document}
