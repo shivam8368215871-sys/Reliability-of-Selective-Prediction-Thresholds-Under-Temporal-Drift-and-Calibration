@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -57,11 +56,14 @@ def resample_risk_stats(
     return rates, risks, exceeds
 
 
-def load_npz_scores(npz_path: Path) -> tuple[np.ndarray, np.ndarray]:
-    data = np.load(npz_path)
-    score_key = next(k for k in ("probs", "y_prob", "scores", "pred_prob") if k in data)
-    label_key = next(k for k in ("labels", "y_true", "y", "target") if k in data)
-    return np.asarray(data[score_key], dtype=float).reshape(-1), np.asarray(data[label_key], dtype=float).reshape(-1)
+def load_scores(pred_dir: Path, model: str, split: str) -> tuple[np.ndarray, np.ndarray]:
+    s = np.load(pred_dir / f"{model}_{split}.npz")["probs"].reshape(-1)
+    y = pd.read_parquet(
+        Path("data/processed/splits") / f"{split}.parquet",
+        columns=["fraud_bool"],
+    )["fraud_bool"].to_numpy(dtype=float)
+    assert len(s) == len(y), f"Length mismatch for {model} {split}: {len(s)} vs {len(y)}"
+    return np.asarray(s, dtype=float), y
 
 
 def main() -> None:
@@ -78,14 +80,13 @@ def main() -> None:
         cal_path = args.pred_dir / f"{model}_calibration.npz"
         if not cal_path.exists():
             continue
-        cal_s, cal_y = load_npz_scores(cal_path)
+        cal_s, cal_y = load_scores(args.pred_dir, model, "calibration")
 
-        # Evaluate available post-calibration splits (explicitly labeled; not independent seeds).
-        splits = [("holdout_cal_proxy", cal_s, cal_y)]
+        splits = [("calibration", cal_s, cal_y)]
         for split_name in ("test_w1", "test_w2"):
             p = args.pred_dir / f"{model}_{split_name}.npz"
             if p.exists():
-                s, y = load_npz_scores(p)
+                s, y = load_scores(args.pred_dir, model, split_name)
                 splits.append((split_name, s, y))
 
         n = len(cal_s)
@@ -105,6 +106,8 @@ def main() -> None:
                 ),
             }
 
+            eval_splits = [("holdout", cal_s[hold_idx], cal_y[hold_idx])] + splits[1:]
+
             for rule, tau in rules.items():
                 h_mask = cal_s[hold_idx] <= tau
                 h_risk = float(np.mean(cal_y[hold_idx][h_mask])) if np.any(h_mask) else np.nan
@@ -112,14 +115,23 @@ def main() -> None:
                     cal_s[hold_idx], cal_y[hold_idx], tau, args.alpha, args.n_boot, rng
                 )
 
-                for split_name, s_eval, y_eval in splits:
+                for split_name, s_eval, y_eval in eval_splits:
                     mask = s_eval <= tau
                     pt_risk = float(np.mean(y_eval[mask])) if np.any(mask) else np.nan
                     app_rates, boot_risks, boot_exc = resample_risk_stats(
                         s_eval, y_eval, tau, args.alpha, args.n_boot, rng
                     )
-                    deltas = boot_risks - h_boot_risks
-                    valid_d = deltas[np.isfinite(deltas)]
+                    if split_name == "holdout":
+                        delta_pt = np.nan
+                        delta_lo = np.nan
+                        delta_hi = np.nan
+                    else:
+                        deltas = boot_risks - h_boot_risks
+                        valid_d = deltas[np.isfinite(deltas)]
+                        delta_pt = (pt_risk - h_risk) if np.isfinite(pt_risk) and np.isfinite(h_risk) else np.nan
+                        delta_lo = float(np.quantile(valid_d, 0.025)) if len(valid_d) else np.nan
+                        delta_hi = float(np.quantile(valid_d, 0.975)) if len(valid_d) else np.nan
+
                     rows.append({
                         "model": model,
                         "split_seed": seed,
@@ -135,9 +147,9 @@ def main() -> None:
                         "share_resamples_above_limit": float(np.mean(boot_exc)),
                         "holdout_point_risk": h_risk,
                         "holdout_share_resamples_above_limit": float(np.mean(h_boot_exc)),
-                        "delta_risk_point": (pt_risk - h_risk) if np.isfinite(pt_risk) and np.isfinite(h_risk) else np.nan,
-                        "delta_risk_ci_lo": float(np.quantile(valid_d, 0.025)) if len(valid_d) else np.nan,
-                        "delta_risk_ci_hi": float(np.quantile(valid_d, 0.975)) if len(valid_d) else np.nan,
+                        "delta_risk_point": delta_pt,
+                        "delta_risk_ci_lo": delta_lo,
+                        "delta_risk_ci_hi": delta_hi,
                     })
 
     args.out_csv.parent.mkdir(parents=True, exist_ok=True)
