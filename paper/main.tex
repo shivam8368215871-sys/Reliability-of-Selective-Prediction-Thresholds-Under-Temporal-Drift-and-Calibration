@@ -64,7 +64,7 @@ Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month
 
 Section~\ref{sec:decomp} separates the part of this change associated with the fraud rate.
 
-On BAF, a 0.4\% margin and Learn then Test reduced Month~7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month~6 labels were available.
+As shown in Figure~\ref{fig:risk_by_month}, a 0.4\% margin and Learn then Test reduced Month~7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month~6 labels were available.
 
 \begin{table}[t]
 \centering
@@ -82,6 +82,12 @@ ACI-style & 79.1\% & 0.500\% & 0.525\% & 0.613\% \\
 \multicolumn{5}{l}{\footnotesize $^{*}$Approval averages all 40 cases (including 7 empty/0\% cases); risk averages only the 33 non-empty cases.}
 \end{tabular}
 \end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_risk_by_month.pdf}
+\caption{Approved fraud risk across evaluation windows relative to the $\alpha = 0.005$ (0.50\%) target for BAF remedies (left, eight models, pooled rule) and IEEE-CIS \texttt{hgb} (right, caveated).}
+\label{fig:risk_by_month}
+\end{figure}
 
 \section{IEEE-CIS Cross-Dataset Results and Caveats}
 The BAF rise in risk did not replicate on IEEE-CIS. With \texttt{hgb}, approved risk under the pooled point rule stayed near 0.5\% from holdout through both later periods. A 0.4\% margin kept average risk below 0.5\%, but lowered approval by about 9 percentage points in the final period. This analysis uses one model, 180 features, and five split seeds.
@@ -132,8 +138,14 @@ IEEE-CIS, Month 5 & 15 & 0.520 & 0.526 & 0.601 & $-0.075$ & $+0.081$ \\
 \end{tabular}%
 }
 \end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_reweighting_split.pdf}
+\caption{Accounting decomposition of observed-minus-holdout risk (percentage points) into fraud-rate shift (\texttt{rate\_part}) and within-class approval shift (\texttt{within\_part}) from \texttt{reports/fraud\_rate\_reweighting.csv}. Note: BAF Month~7 net change rounds to $+0.143$~pp from Table~\ref{tab:decomposition} row means ($0.644 - 0.501$) vs.\ $+0.142$~pp from paired deltas.}
+\label{fig:reweighting_split}
+\end{figure}
 
-On BAF, the 95\% bootstrap interval (2{,}000 draws) of the rate part was above zero in all 120 cases in both months. The within part was clearly positive in 4 cases and clearly negative in 3 in Month~7, and clearly negative in 4 in Month~6. Most of the average Month~7 rise is therefore associated with the higher fraud rate. On IEEE-CIS (\texttt{hgb}), the rate part was clearly negative in all 15 cases in both months, while the average within part was positive and of similar size. The flat observed risk thus reflects offsetting components rather than stable behaviour within each class, although the within part was clearly positive in only 1 of 15 cases per month.
+Figure~\ref{fig:reweighting_split} illustrates this split: on BAF, the 95\% bootstrap interval (2{,}000 draws) of the rate part was above zero in all 120 cases in both months. The within part was clearly positive in 4 cases and clearly negative in 3 in Month~7, and clearly negative in 4 in Month~6. Most of the average Month~7 rise is therefore associated with the higher fraud rate. On IEEE-CIS (\texttt{hgb}), the rate part was clearly negative in all 15 cases in both months, while the average within part was positive and of similar size. The flat observed risk thus reflects offsetting components rather than stable behaviour within each class, although the within part was clearly positive in only 1 of 15 cases per month.
 
 \section{Related Work}
 Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv~\cite{geifman2017selective} and conformal risk control by Angelopoulos et al.~\cite{angelopoulos2024crc}. Our remedies draw on Learn then Test~\cite{angelopoulos2021learn} and adaptive conformal inference~\cite{gibbs2021adaptive}. Temporal non-stationarity and label delay in fraud detection are documented in~\cite{dalpozzolo2014learned,jesus2022turning}.
