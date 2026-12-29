@@ -1,0 +1,2 @@
+method,split,n_total,n_valid,n_empty_approvals,viol_rate,risk_mean,approve_rate_mean,decline_rate_mean,scope_label
+conformal,test_w2,177162,3,0,0.0,0.004475189372897148,0.2723721791354805,0.7276278208645195,ieee_cis_single_model_hgb

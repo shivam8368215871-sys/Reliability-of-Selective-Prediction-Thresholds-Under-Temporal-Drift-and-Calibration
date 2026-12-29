@@ -1,0 +1,12 @@
+{
+  "dataset": "IEEE_CIS_train_chronological",
+  "delta_label_delay_days": 30,
+  "cal_rows": 88581,
+  "cal_min_risk": 0.0,
+  "conformal_used_fallback": false,
+  "max_cols": 60,
+  "max_iter": 60,
+  "max_bins": 64,
+  "max_train_rows": 150000,
+  "test_note": "test_transaction.csv lacks ground-truth labels; test_w1/test_w2 are chronological tail slices of train_transaction.csv."
+}

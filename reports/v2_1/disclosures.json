@@ -12,7 +12,7 @@
     "test_w2"
   ],
   "delta_label_delay_days": 30,
-  "ltt_disclosure": "Disclose LTT grid/threshold changes and DELTA label-reporting delay; no bootstrap_proxy in headline outputs.",
+  "ltt_disclosure": "Disclose LTT grid/threshold changes and DELTA label-reporting delay; no proxy-bootstrapped per-seed rows in headline outputs.",
   "phase8_saer_adapt_status": "dropped_from_headline_quarantined_oracle_pi_check",
   "empty_approval_rule": "counted_separately_excluded_from_violation_denominator"
 }
