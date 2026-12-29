@@ -1,0 +1,18 @@
+{
+  "dataset": "BAF_only",
+  "month_mapping": {
+    "train": "0-4",
+    "calibration": "5",
+    "test_w1": "6",
+    "test_w2": "7"
+  },
+  "month_5_holdout_status": "not_present_as_separate_post_test_w2_split_month_5_is_calibration",
+  "splits_evaluated": [
+    "test_w1",
+    "test_w2"
+  ],
+  "delta_label_delay_days": 30,
+  "ltt_disclosure": "Quantile/monthly BAF split gating; audit empirical coverage and fallback flags",
+  "phase8_saer_adapt_status": "dropped_from_headline_quarantined_oracle_pi_check",
+  "empty_approval_rule": "counted_separately_excluded_from_violation_denominator"
+}

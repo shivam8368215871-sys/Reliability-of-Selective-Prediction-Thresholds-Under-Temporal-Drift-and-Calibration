@@ -1,0 +1,3 @@
+method,months_included,risk_ci95_low,risk_ci95_high,viol_ci95_low,viol_ci95_high
+conformal,"test_w1,test_w2",0.004371971832976366,0.006414991803467274,0.0,1.0
+fixed,"test_w1,test_w2",0.01370372266198198,0.014347069322442015,1.0,1.0

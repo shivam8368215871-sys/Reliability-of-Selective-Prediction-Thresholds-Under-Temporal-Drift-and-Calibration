@@ -1,0 +1,5 @@
+method,split,n_total,n_valid,n_empty_approvals,viol_rate,risk_mean,approve_rate_mean,decline_rate_mean,scope_label
+conformal,test_w1,177162,3,0,1.0,0.006188169587403536,0.30721034984929046,0.6927896501507096,ieee_cis_single_model_hgb
+conformal,test_w2,177162,3,0,0.0,0.004475189372897148,0.2723721791354805,0.7276278208645195,ieee_cis_single_model_hgb
+fixed,test_w1,177162,3,0,1.0,0.014257953812678656,0.895090369266547,0.104909630733453,ieee_cis_single_model_hgb
+fixed,test_w2,177162,3,0,1.0,0.01380733804156383,0.8850712906831036,0.1149287093168964,ieee_cis_single_model_hgb

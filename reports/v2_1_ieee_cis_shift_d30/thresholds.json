@@ -1,0 +1,38 @@
+[
+  {
+    "seed": 0,
+    "n_w1_mature": 0,
+    "tau_static": 0.009086431057815371,
+    "tau_iso": 0.006725171060156097,
+    "tau_w2_aci": 0.009086431057815371,
+    "tau_w2_roll": 0.009086431057815371,
+    "fb_static": false,
+    "fb_iso": false,
+    "fb_roll": true,
+    "min_roll": NaN
+  },
+  {
+    "seed": 1,
+    "n_w1_mature": 0,
+    "tau_static": 0.009086431057815371,
+    "tau_iso": 0.0060833107524554805,
+    "tau_w2_aci": 0.009086431057815371,
+    "tau_w2_roll": 0.009086431057815371,
+    "fb_static": false,
+    "fb_iso": false,
+    "fb_roll": true,
+    "min_roll": NaN
+  },
+  {
+    "seed": 2,
+    "n_w1_mature": 0,
+    "tau_static": 0.009086431057815371,
+    "tau_iso": 0.006725171060156097,
+    "tau_w2_aci": 0.009086431057815371,
+    "tau_w2_roll": 0.009086431057815371,
+    "fb_static": false,
+    "fb_iso": false,
+    "fb_roll": true,
+    "min_roll": NaN
+  }
+]
