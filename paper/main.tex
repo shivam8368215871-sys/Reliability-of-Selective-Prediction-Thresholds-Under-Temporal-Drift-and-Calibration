@@ -3,10 +3,11 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{microtype}
 \usepackage{hyperref}
 
 \title{Empirical Reliability of Selective Prediction Thresholds Under Temporal Drift in Fraud Detection}
-\author{SAER v2.2}
+\author{Shivam Chaudhary}
 \date{}
 
 \begin{document}
@@ -17,50 +18,55 @@ We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limi
 \end{abstract}
 
 \section{Introduction}
-Selective prediction systems approve transactions whose predicted fraud score is at or below a threshold $\tau$ selected to keep approved-set fraud risk at or below a target $\alpha = 0.005$. In practice, thresholds are chosen from finite calibration splits and then applied to subsequent traffic windows without re-fitting. We evaluate this static-threshold practice empirically across multiple baseline classifiers, split seeds, and threshold-selection rules, reporting point risk, transaction-level bootstrap confidence intervals, approval rates, and the share of resamples above limit (the fraction of bootstrap resamples whose approved-set fraud rate exceeds $\alpha$).
+Selective prediction systems approve transactions whose predicted fraud score is at or below a threshold $\tau$ selected to keep approved-set fraud risk at or below a target $\alpha = 0.005$. In practice, thresholds are chosen from finite calibration splits and then applied to subsequent traffic windows without re-fitting. We evaluate this static-threshold practice empirically across baseline classifiers, split seeds, and threshold-selection rules, reporting point risk, bootstrap intervals, approval rates, and resample exceedance.
 
 \section{Data, Models, and Audit Protocol}
 \paragraph{Dataset and splits.}
-The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, models are trained on Months~0--4, calibrated and audited on Month~5 (using disjoint calibration, selection, and internal holdout partitions), and evaluated without re-thresholding on two later windows: \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Exact per-month and per-split transaction counts should be pulled directly from the dataset manifest / split logs accompanying the release artifact.
+The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Insert exact per-month and per-split row counts from the dataset manifest before camera-ready submission.
 
 \paragraph{Threshold selection and bootstrap audit.}
-We evaluate eight Phase~3 baseline classifiers: \texttt{xgb\_unweighted}, \texttt{xgb\_pos\_weighted}, \texttt{lgbm\_unweighted}, \texttt{lgbm\_pos\_weighted}, \texttt{logreg\_l2\_unweighted\_C1}, \texttt{logreg\_l2\_balanced\_C1}, \texttt{mlp\_torch\_unweighted}, and \texttt{mlp\_compact\_unweighted}. For each model, split seed, and selection rule (\texttt{cal}, \texttt{sel}, and \texttt{pooled}), $\tau$ is chosen on the calibration/selection partition to satisfy the empirical $\alpha = 0.005$ approved-risk constraint, then audited via transaction-level bootstrap resamples (matching the configured seed and resample counts in \texttt{reports/v2\_2\_paper/multimodel\_drift\_summary.csv}). Across the 105 audited model--seed--rule/window cases in the main comparison, point risk exceeded $\alpha = 0.005$ in 103 cases, and the full bootstrap confidence interval lay above $\alpha$ in 97 cases.
+We evaluate eight Phase~3 baselines:
+\texttt{xgb\_unweighted}, \texttt{xgb\_pos\_weighted}, \texttt{lgbm\_unweighted},
+\texttt{lgbm\_pos\_weighted}, \texttt{logreg\_l2\_unweighted\_C1},
+\texttt{logreg\_l2\_balanced\_C1}, \texttt{mlp\_torch\_unweighted}, and
+\texttt{mlp\_compact\_unweighted}.
+For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is selected on the calibration/selection split for $\alpha = 0.005$ and audited with transaction-level bootstrap resamples (record exact seed and resample counts from your run config). Across 105 audited cases, point risk exceeded $\alpha$ in 103 cases, with the full interval above $\alpha$ in 97.
 
 \paragraph{Post-hoc exclusion of \texttt{mlp\_compact\_unweighted}.}
-We exclude \texttt{mlp\_compact\_unweighted} from the main seven-model comparison because it approves under 1\% of transactions (severe coverage collapse) alongside extreme calibration and tail-risk instability on \texttt{test\_w1} (mean approved risk of $2.18\%$--$2.60\%$, paired shifts up to $+1.93$ percentage points over holdout, and $93.8\%$--$97.0\%$ of resamples above limit). \emph{Disclosure:} this exclusion was made after inspecting the evaluation results, so it is a post-hoc audit exclusion rather than a pre-registered filter.
+We exclude \texttt{mlp\_compact\_unweighted} from the seven-model summary because it approves under 1\% of transactions alongside severe calibration and tail-risk instability on \texttt{test\_w1} (mean risk $2.18\%$--$2.60\%$, shifts up to $+1.93$ percentage points, $93.8\%$--$97.0\%$ of resamples above limit). This exclusion was made after inspecting the results.
 
 \section{Empirical Results}
-Internal holdout risk was close to $0.5\%$ on average (exceeding $\alpha = 0.005$ in roughly half of cases when placed on the empirical boundary), while Month~7 risk was mostly $0.55\%$--$0.76\%$. Approval rates also diverge sharply by model family: in Month~7, \texttt{logreg\_l2\_unweighted\_C1} approves only about $12\%$--$16\%$ of transactions, whereas the tree-based baselines generally approve around $90\%$ or more. Readers should therefore interpret lower point risk on linear models alongside their much smaller approved volume.
+Holdout risk averaged near $0.5\%$, while Month~7 risk was mostly $0.55\%$--$0.76\%$. Approval rates diverge sharply: in Month~7, \texttt{logreg\_l2\_unweighted\_C1} approves about $12\%$--$16\%$ of transactions, whereas the tree models generally approve around $90\%$ or more.
 
 \begin{table}[t]
 \centering
-\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$, averaged across split seeds and threshold rules).}
+\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$). Replace placeholder Month~7 approval rates with exact values from your audit CSV.}
 \label{tab:multimodel_drift}
 \begin{tabular}{lccc}
 \toprule
-Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Max Share Above Limit \\
+Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month~7 Approval \\
 \midrule
-\texttt{xgb\_unweighted} & 0.00462--0.00534 & 0.00519--0.00582 & 0.993 \\
-\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & 1.000 \\
-\texttt{lgbm\_unweighted} & 0.00485--0.00539 & 0.00571--0.00607 & 1.000 \\
-\texttt{lgbm\_pos\_weighted} & 0.00491--0.00541 & 0.00611--0.00667 & 1.000 \\
-\texttt{logreg\_l2\_unweighted\_C1} & $\le 0.00500$ & 0.00748--0.00787 & 1.000 \\
-\texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & 1.000 \\
-\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & 1.000 \\
+\texttt{xgb\_unweighted} & 0.00462--0.00534 & 0.00519--0.00582 & $\ge 90\%$ (TBD) \\
+\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & $\ge 90\%$ (TBD) \\
+\texttt{lgbm\_unweighted} & 0.00485--0.00539 & 0.00571--0.00607 & $\ge 90\%$ (TBD) \\
+\texttt{lgbm\_pos\_weighted} & 0.00491--0.00541 & 0.00611--0.00667 & $\ge 90\%$ (TBD) \\
+\texttt{logreg\_l2\_unweighted\_C1} & $\le 0.00500$ & 0.00748--0.00787 & 12\%--16\% \\
+\texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & TBD \\
+\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & TBD \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-We do not claim a causal mechanism for why approved-set risk rose. Higher overall fraud rates (for example, $1.18\%$ to $1.47\%$) are a likely contributor, but our current audit does not separate base-rate changes from score drift, covariate shift, or changes in conditional fraud behavior.
-
-\section{Simple Remedy: Pre-Committed Safety Margin}
-A practical, model-agnostic remedy is to select thresholds against a tighter internal target---such as $\alpha_{\text{eff}} = 0.004$ instead of $0.005$---and report the resulting approval-rate loss alongside risk. To avoid post-hoc tuning, the safety margin should be fixed before inspecting later windows. \emph{Disclosure:} for this study, Months~6--7 (\texttt{test\_w1} and \texttt{test\_w2}) have already been observed prior to proposing the $0.4\%$ margin, so any margin evaluation on those windows is retrospective and must be validated on unseen future months.
+We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, covariate shift, or label-delay effects.
 
 \section{Related Work}
-Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv's framework for bounded error under abstention \cite{geifman2017selective} and conformal risk control as formulated by Angelopoulos et al.\ \cite{angelopoulos2024crc}. In tabular fraud detection, temporal non-stationarity and label delay are well-documented challenges \cite{dalpozzolo2014learned,jesus2022turning}, motivating empirical audits that separate finite-sample calibration noise from out-of-time degradation.
+Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv \cite{geifman2017selective} and conformal risk control by Angelopoulos et al.\ \cite{angelopoulos2024crc}. Temporal non-stationarity and label delay in fraud detection are documented in \cite{dalpozzolo2014learned,jesus2022turning}.
 
 \section{Limitations}
-This audit has several scope and methodology limitations: (1) it evaluates only one synthetic dataset (BAF), so results may not transfer to proprietary card networks or other fraud domains; (2) it covers only two later evaluation windows (Months~6 and~7), leaving longer-horizon drift and seasonal cycles untested; (3) approval-rate trade-offs are substantial (e.g., $\sim 12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\ge 90\%$ for tree models in Month~7); and (4) both the exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval) and the $\alpha_{\text{eff}} = 0.004$ safety-margin discussion are retrospective with respect to the observed test splits.
+Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
+
+\section{Future Work}
+Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Add exact manifest row counts, seed/resample totals, and per-model Month~7 approval rates from the audit logs, and test across additional datasets and horizons.
 
 \begin{thebibliography}{9}
 \bibitem{geifman2017selective}
