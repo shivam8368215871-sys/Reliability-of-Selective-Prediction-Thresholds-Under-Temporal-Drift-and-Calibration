@@ -8,5 +8,10 @@
   "max_iter": 60,
   "max_bins": 64,
   "max_train_rows": 150000,
-  "test_note": "test_transaction.csv lacks ground-truth labels; test_w1/test_w2 are chronological tail slices of train_transaction.csv."
+  "test_note": "test_transaction.csv lacks ground-truth labels; test_w1/test_w2 are chronological tail slices of train_transaction.csv.",
+  "w1_span_days": 20.81,
+  "gap_w1_to_w2_days": 0.0,
+  "n_w1_mature_delta30_before_w2": 0,
+  "n_w1_mature_delta14_before_w2": 17836,
+  "shift_baseline_note": "Under quantile splitting, test_w1 spans ~20.81 days with 0.00-day gap before test_w2, so cross-window ACI/rolling recalibration is gated out at DELTA=30."
 }
