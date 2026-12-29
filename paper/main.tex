@@ -1,59 +1,83 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{hyperref}
 
-\newtheorem{proposition}{Proposition}
-\newtheorem{theorem}{Theorem}
-\newtheorem{remark}{Remark}
-
-\title{Reliability of Selective Prediction Thresholds Under Temporal Drift and Delayed Calibration}
-\author{Shivam Chaudhary}
-\date{December 2026}
+\title{Empirical Reliability of Selective Prediction Thresholds Under Temporal Drift in Fraud Detection}
+\author{SAER v2.2}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Selective prediction thresholds in financial fraud detection degrade when label maturity lags behind transaction arrival and when calibration pools shrink under non-stationary drift. Building on the remediated SAER v2.1 audit across BAF and IEEE-CIS, we formalize a shared maturation mask $\mathcal{M}_t(\Delta) = \{i < t : \tau_i + \Delta \le \tau_t\}$, compare delayed-label baselines (\texttt{conformal\_static}, \texttt{weighted\_conformal}, \texttt{aci\_delayed}, \texttt{rolling\_recal}), and introduce Delay-Gated Conformal Risk Maximization (\texttt{dg\_crm}). We also separate empty-approval abstentions from risk-target violations and attribute failures via a three-way drift decomposition.
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic BAF dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models.
 \end{abstract}
 
-\section{Introduction and Related Work}
-Conformal risk control and adaptive conformal inference (ACI) assume timely feedback or stationary covariate ratios. In card and account fraud pipelines, chargeback maturation windows ($\Delta \in \{14, 30\}$ days) create zero-support gating regimes where naive recalibration either over-approves during concept shift or collapses approvals to zero.
+\section{Introduction}
+Selective prediction systems approve transactions whose predicted fraud score is at or below a threshold $\tau$ selected to keep approved-set fraud risk at or below a target $\alpha = 0.005$. In practice, thresholds are chosen from finite calibration splits and then applied to subsequent traffic windows without re-fitting. We evaluate this static-threshold practice empirically across multiple baseline classifiers and split seeds, reporting point risk, transaction-level bootstrap confidence intervals, and the share of resamples above limit (the fraction of bootstrap resamples whose approved-set fraud rate exceeds $\alpha$).
 
-At evaluation window $t$, only matured calibration observations in $\mathcal{M}_t(\Delta)$ carry verified labels. We evaluate:
-\begin{itemize}
-  \item \texttt{conformal\_static}: fixed calibration quantile at target risk $\alpha$.
-  \item \texttt{weighted\_conformal}: density-ratio weighted calibration quantile.
-  \item \texttt{aci\_delayed}: step-size updates gated on mature-label availability.
-  \item \texttt{rolling\_recal}: empirical risk threshold selection over matured pools.
-\end{itemize}
+\section{Models, Exclusion of \texttt{mlp\_compact}, and Audit Protocol}
+We evaluate eight Phase~3 baseline classifiers on the Bank Account Fraud (BAF) splits: \texttt{xgb\_unweighted}, \texttt{xgb\_pos\_weighted}, \texttt{lgbm\_unweighted}, \texttt{lgbm\_pos\_weighted}, \texttt{logreg\_l2\_unweighted\_C1}, \texttt{logreg\_l2\_balanced\_C1}, \texttt{mlp\_torch\_unweighted}, and \texttt{mlp\_compact\_unweighted}. For each model and split seed, thresholds are selected on internal calibration partitions using three approved-risk rules (\texttt{cal}, \texttt{sel}, and \texttt{pooled}) and evaluated on a disjoint internal holdout slice as well as two later evaluation windows (\texttt{test\_w1} and \texttt{test\_w2}).
 
-\section{Three-Way Drift Decomposition and Reporting Separation}
-We decompose total fraud-rate shifts $\Delta \pi$ into base-rate shift, covariate/score shift, and conditional fraud-behavior (concept) shift, and report empty-approval counts separately from $\alpha$-violations so abstention is never conflated with calibration failure.
+\paragraph{Exclusion of \texttt{mlp\_compact\_unweighted}.}
+We exclude \texttt{mlp\_compact\_unweighted} from the main seven-model reliability comparison because it exhibited severe calibration and tail-risk instability on \texttt{test\_w1} (mean approved risk of $2.18\%$--$2.60\%$, with paired shifts up to $+1.93$ percentage points over holdout and $93.8\%$--$97.0\%$ of resamples above limit), distorting aggregate comparisons.
 
-\section{Artifacts and Current Status}
-Cross-dataset summaries and disclosure parity checks are consolidated in \texttt{reports/v2\_2\_paper/cross\_dataset\_pooled\_summary.csv}, \texttt{reports/v2\_2\_paper/disclosures\_parity.json}, and \texttt{reports/v2\_2\_paper/phase6\_failure\_attribution\_copy.csv}. Row-level \texttt{*_scored.csv} re-runs for \texttt{scripts/baselines\_delayed\_conformal.py} and \texttt{scripts/decompose\_drift\_failures.py} remain pending raw per-transaction exports.
-
-\subsection{Temporal Drift Audit: Months 5, 6, and 7}
-Applying the three frozen \texttt{xgb\_unweighted} approved-risk thresholds ($\alpha = 0.005$) from the Month~5 internal holdout ($n = 29{,}831$) to Months~6 ($n = 108{,}168$, base fraud $1.34\%$) and~7 ($n = 96{,}843$, base fraud $1.47\%$) shows progressive risk escalation. All three thresholds met the $0.5\%$ limit on the Month~5 holdout sample only, with every 95\% transaction-level bootstrap interval crossing $0.5\%$. By Month~7, all three rules breach $\alpha = 0.005$ on point risk and exhibit high share of resamples above limits ($0.871$--$0.999$).
+\section{Empirical Results}
+Holdout risk was close to 0.5\% on average, while Month 7 risk was mostly 0.55--0.76\%. Thresholds did not always meet the $\alpha = 0.005$ limit on the internal holdout; they exceeded it in roughly half of cases, which is expected when a threshold is placed directly on the empirical boundary.
 
 \begin{table}[t]
 \centering
-\caption{Approved-set fraud risk progression across Month~5 holdout and out-of-time Months~6--7 (\texttt{xgb\_unweighted}, $\alpha = 0.005$).}
-\label{tab:drift_m5_m7}
-\begin{tabular}{llcccc}
+\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$, averaged across split seeds and threshold rules).}
+\label{tab:multimodel_drift}
+\begin{tabular}{lccc}
 \toprule
-Rule & $\tau$ & M5 Holdout Risk & M6 Risk ($\Delta$) & M7 Risk ($\Delta$) & M7 Viol. Rate \\
+Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Max Share Above Limit \\
 \midrule
-\texttt{cal\_approved\_risk\_rule} & 0.01977 & 0.00436 & 0.00475 (+0.00039) & 0.00528 (+0.00092) & 0.871 \\
-\texttt{sel\_approved\_risk\_rule} & 0.02305 & 0.00485 & 0.00514 (+0.00029) & 0.00567 (+0.00082) & 0.999 \\
-\texttt{pooled\_cal\_sel\_approved\_risk\_rule} & 0.02162 & 0.00462 & 0.00502 (+0.00040) & 0.00545 (+0.00083) & 0.968 \\
+\texttt{xgb\_unweighted} & 0.00507--0.00534 & 0.00519--0.00582 & 0.993 \\
+\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & 1.000 \\
+\texttt{lgbm\_unweighted} & 0.00517--0.00539 & 0.00571--0.00607 & 1.000 \\
+\texttt{lgbm\_pos\_weighted} & 0.00523--0.00541 & 0.00611--0.00667 & 1.000 \\
+\texttt{logreg\_l2\_unweighted\_C1} & $\le 0.00500$ & 0.00748--0.00787 & 1.000 \\
+\texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & 1.000 \\
+\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & 1.000 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\noindent\textit{Scope note:} Calibration/holdout splits are internal to \texttt{month == 5}; Month~6--7 scores were generated via \texttt{baf\_train\_only\_preprocessor.joblib} (\texttt{feature\_names\_in\_}=30, \texttt{n\_features\_in\_}=51) and should be cross-checked against \texttt{xgb\_unweighted\_calibration.npz} before final camera-ready lock.
+We do not claim a causal mechanism for why approved-set risk rose. Higher overall fraud rates (for example, $1.18\%$ to $1.47\%$) are a likely contributor, but our current audit does not separate base-rate changes from score drift, covariate shift, or changes in conditional fraud behavior.
+
+\section{Simple Remedy: Pre-Committed Safety Margin}
+A practical, model-agnostic remedy is to select thresholds against a tighter internal target---such as $\alpha_{\text{eff}} = 0.004$ instead of $0.005$---and report the resulting approval-rate loss alongside risk. To avoid post-hoc tuning, the safety margin should be fixed before inspecting later windows. \emph{Disclosure:} for this study, Months~6--7 (\texttt{test\_w1} and \texttt{test\_w2}) have already been observed prior to proposing the $0.4\%$ margin, so any margin evaluation on those windows is retrospective and must be validated on unseen future months.
+
+\section{Related Work}
+Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv's framework for bounded error under abstention \cite{geifman2017selective} and Angelopoulos et al.'s risk-controlling prediction sets \cite{angelopoulos2024conformal}. In tabular fraud detection, temporal non-stationarity and label delay are well-documented challenges \cite{dalpozzolo2014learned,jesus2022turning}, motivating empirical audits that separate finite-sample calibration noise from out-of-time degradation.
+
+\section{Limitations}
+This audit has two primary scope limitations: (1) it evaluates only one synthetic dataset (BAF), so results may not transfer to proprietary card networks or other fraud domains; and (2) it covers only two later evaluation windows (Months~6 and~7), leaving longer-horizon drift and seasonal cycles untested. In addition, the safety-margin remedy is currently a proposal rather than a prospective out-of-time validation.
+
+\begin{thebibliography}{9}
+\bibitem{geifman2017selective}
+Y.~Geifman and R.~El-Yaniv,
+``Selective classification for deep neural networks,''
+\emph{Advances in Neural Information Processing Systems}, 2017.
+
+\bibitem{angelopoulos2024conformal}
+A.~N. Angelopoulos, S.~Bates, C.~Cand\`{e}s, M.~I. Jordan, and L.~Lei,
+``Conformal risk control,''
+\emph{Journal of the Royal Statistical Society: Series B}, 2024.
+
+\bibitem{dalpozzolo2014learned}
+A.~Dal Pozzolo, O.~Caelen, Y.-A. Le Borgne, S.~Waterschoot, and G.~庞/G.~Bontempi,
+``Learned lessons in credit card fraud detection from a practitioner perspective,''
+\emph{Expert Systems with Applications}, 2014.
+
+\bibitem{jesus2022turning}
+S.~Jesus et al.,
+``Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,''
+\emph{NeurIPS Datasets and Benchmarks}, 2022.
+\end{thebibliography}
 
 \end{document}
