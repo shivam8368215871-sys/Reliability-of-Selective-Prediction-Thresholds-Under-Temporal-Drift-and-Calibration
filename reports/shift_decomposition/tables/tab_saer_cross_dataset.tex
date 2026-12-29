@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Cross-dataset selective-prediction evaluation under frozen protocol \texttt{v1.0-frozen} ($\alpha = 0.005$, canonical SHA-256 \texttt{c1017a0c...}).}
+\label{tab:saer_cross_dataset}
+\begin{tabular}{lllll}
+\toprule
+Dataset & Ordering & Risk vs.\ $\alpha$ & Dominant Shift / Failure Signal & Controller Outcome \\
+\midrule
+BAF (Synthetic) & Time-ordered & Compliant (audited) & Baseline temporal drift & Reference regime \\
+IEEE-CIS (Real) & Time-ordered & HGB compliant; \texttt{logreg} fail & Tie-collapse / calibration breakdown & GBDT primary; \texttt{logreg} baseline \\
+ULB Credit Card (DS3) & Row-index fallback\textsuperscript{a} & Compliant (max $5.62\times 10^{-4}$) & OOF score-PSI ($8.43$--$9.70$) & \texttt{RED} on \texttt{test\_w1}--\texttt{w4}; $\alpha_{\text{target}}$ capped at $0.01$ \\
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textsuperscript{a}OpenML \texttt{data\_id=1597} export omits the original \texttt{Time} column; \texttt{RED} reflects score-histogram PSI rather than realized risk breaches.
+\end{minipage}
+\end{table*}
