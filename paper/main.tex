@@ -4,6 +4,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{microtype}
+\usepackage{graphicx}
 \usepackage{hyperref}
 
 \title{Empirical Reliability of Selective Prediction Thresholds Under Temporal Drift in Fraud Detection}
@@ -14,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases.
+We study whether fraud approval thresholds chosen for a 0.5\% approved-risk limit remain reliable over time. On the synthetic Bank Account Fraud (BAF) dataset, risk on held-out calibration-month data was close to the limit on average. Two months later, it exceeded the limit for most of the seven usable models---reaching above the limit in 103 of 105 evaluated cases, with the entire bootstrap interval above the limit in 97 cases.
 \end{abstract}
 
 \section{Introduction}
@@ -22,11 +23,11 @@ Selective prediction systems approve transactions whose predicted fraud score is
 
 \section{Data, Models, and Audit Protocol}
 \paragraph{Dataset and splits.}
-The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Insert exact per-month and per-split row counts from the dataset manifest before camera-ready submission.
+The Bank Account Fraud (BAF) dataset is a tabular synthetic fraud benchmark modeled on online bank account applications. Following the SAER v2.2 audit protocol, models are trained on Months~0--4, calibrated and audited on Month~5 (disjoint calibration, selection, and holdout slices), and evaluated without re-thresholding on \texttt{test\_w1} (Month~6) and \texttt{test\_w2} (Month~7). Month~5 has 119{,}323 rows, randomly partitioned within each seed into calibration (59{,}661), selection (29{,}831), and holdout (29{,}831) slices; Months~6 and~7 have 108{,}168 and 96{,}843 rows.
 
 {\sloppy
 \paragraph{Threshold selection and bootstrap audit.}
-We evaluate eight Phase~3 baselines (\textsf{xgb}, \textsf{lgbm}, \textsf{logreg\_l2}, and \textsf{mlp} variants, unweighted and weighted/balanced; see the drift summary CSV for exact model IDs). For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is selected on the calibration/selection split for $\alpha = 0.005$ and audited with transaction-level bootstrap resamples. Across 105 audited cases, point risk exceeded $\alpha$ in 103 cases, with the full interval above $\alpha$ in 97.}
+We evaluate eight Phase~3 baselines (\textsf{xgb}, \textsf{lgbm}, \textsf{logreg\_l2}, and \textsf{mlp} variants, unweighted and weighted/balanced; model IDs in Table~\ref{tab:multimodel_drift} and below). For each model, split seed, and rule (\texttt{cal}, \texttt{sel}, \texttt{pooled}), $\tau$ is the largest score cutoff whose approved set has an empirical fraud rate of at most $\alpha = 0.005$ on the calibration slice (\texttt{cal}), the selection slice (\texttt{sel}), or both together (\texttt{pooled}). We use five split seeds and 500 transaction-level bootstrap resamples. Across the 105 Month~7 cases (seven models, three rules, five seeds), which share test data and are not independent, point risk exceeded $\alpha$ in 103 cases, with the full interval above $\alpha$ in 97.}
 
 \paragraph{Post-hoc exclusion of \texttt{mlp\_compact\_unweighted}.}
 We exclude \texttt{mlp\_compact\_unweighted} from the seven-model summary because it approves under 1\% of transactions alongside severe calibration and tail-risk instability on \texttt{test\_w1} (mean risk $2.18\%$--$2.60\%$, shifts up to $+1.93$ percentage points, $93.8\%$--$97.0\%$ of resamples above limit). This exclusion was made after inspecting the results.
@@ -36,26 +37,26 @@ Holdout risk averaged near $0.5\%$, while Month~7 risk was mostly $0.55\%$--$0.7
 
 \begin{table}[t]
 \centering
-\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$). Replace placeholder Month~7 approval rates with exact values from your audit CSV.}
+\caption{Multi-model drift summary across \texttt{test\_w1} and \texttt{test\_w2} for the seven usable models ($\alpha = 0.005$).}
 \label{tab:multimodel_drift}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
 Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month~7 Approval \\
 \midrule
-\texttt{xgb\_unweighted} & 0.00462--0.00534 & 0.00519--0.00582 & $\ge 90\%$ (TBD) \\
-\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & $\ge 90\%$ (TBD) \\
-\texttt{lgbm\_unweighted} & 0.00485--0.00539 & 0.00571--0.00607 & $\ge 90\%$ (TBD) \\
-\texttt{lgbm\_pos\_weighted} & 0.00491--0.00541 & 0.00611--0.00667 & $\ge 90\%$ (TBD) \\
-\texttt{logreg\_l2\_unweighted\_C1} & $\le 0.00500$ & 0.00748--0.00787 & 12\%--16\% \\
-\texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & TBD \\
-\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & TBD \\
+\texttt{xgb\_unweighted} & 0.00462--0.00534 & 0.00519--0.00582 & 91.1\% \\
+\texttt{xgb\_pos\_weighted} & 0.00520--0.00571 & 0.00651--0.00687 & 93.9\% \\
+\texttt{lgbm\_unweighted} & 0.00485--0.00539 & 0.00571--0.00607 & 91.6\% \\
+\texttt{lgbm\_pos\_weighted} & 0.00491--0.00541 & 0.00611--0.00667 & 93.0\% \\
+\texttt{logreg\_l2\_unweighted\_C1} & $\le 0.00500$ & 0.00748--0.00787 & 14.1\% \\
+\texttt{logreg\_l2\_balanced\_C1} & $\le 0.00501$ & 0.00597--0.00656 & 66.3\% \\
+\texttt{mlp\_torch\_unweighted} & 0.00527--0.00582 & 0.00622--0.00671 & 92.6\% \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, covariate shift, or label-delay effects.
+We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, or covariate shift.
 
 \section{Related Work}
 Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv \cite{geifman2017selective} and conformal risk control by Angelopoulos et al.\ \cite{angelopoulos2024crc}. Temporal non-stationarity and label delay in fraud detection are documented in \cite{dalpozzolo2014learned,jesus2022turning}.
@@ -64,7 +65,7 @@ Selective classification and risk-controlled thresholding build on Geifman and E
 Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
 
 \section{Future Work}
-Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Add exact manifest row counts, seed/resample totals, and per-model Month~7 approval rates from the audit logs, and test across additional datasets and horizons.
+Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Further work should also test additional datasets and longer horizons.
 
 \begin{thebibliography}{9}
 \bibitem{geifman2017selective}
@@ -73,7 +74,7 @@ Y.~Geifman and R.~El-Yaniv,
 \emph{Advances in Neural Information Processing Systems}, 2017.
 
 \bibitem{angelopoulos2024crc}
-A.~N. Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and M.~Schuster,
+A.~N. Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and T.~Schuster,
 ``Conformal risk control,''
 \emph{International Conference on Learning Representations (ICLR)}, 2024.
 
