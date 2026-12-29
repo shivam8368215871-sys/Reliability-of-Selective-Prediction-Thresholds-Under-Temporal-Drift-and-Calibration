@@ -32,6 +32,18 @@ We evaluate eight Phase~3 baselines (\textsf{xgb}, \textsf{lgbm}, \textsf{logreg
 \paragraph{Post-hoc exclusion of \texttt{mlp\_compact\_unweighted}.}
 We exclude \texttt{mlp\_compact\_unweighted} from the seven-model summary because it approves under 1\% of transactions alongside severe calibration and tail-risk instability on \texttt{test\_w1} (mean risk $2.18\%$--$2.60\%$, shifts up to $+1.93$ percentage points, $93.8\%$--$97.0\%$ of resamples above limit). This exclusion was made after inspecting the results.
 
+\paragraph{Remedies.}
+The margin rule selects thresholds for a 0.4\% target.
+Learn then Test uses fixed-sequence binomial tests
+($\delta = 0.10$), with candidate thresholds from the
+calibration slice and testing on the selection slice.
+Rolling recalibration selects the Month~7 threshold from
+Month~6 labels. The ACI-style rule sets the Month~7 target
+to $\alpha + (\alpha - r_6)$, clipped to $[0.1\%, 1\%]$,
+where $r_6$ is Month~6 approved risk, and reselects the
+threshold on the Month~5 calibration and selection data.
+On IEEE-CIS, the Months~6 and~7 referenced above correspond to Months~4 and~5.
+
 \section{Empirical Results}
 Holdout risk averaged near $0.5\%$, while Month~7 risk was mostly $0.55\%$--$0.76\%$. Approval rates diverge sharply: in Month~7, \texttt{logreg\_l2\_unweighted\_C1} approves about $12\%$--$16\%$ of transactions, whereas the tree models generally approve around $90\%$ or more.
 
@@ -104,7 +116,7 @@ Learn then Test$^{*}$ & 37.4\% & 0.457\% & 0.459\% & 0.456\% \\
 Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv \cite{geifman2017selective} and conformal risk control by Angelopoulos et al.\ \cite{angelopoulos2024crc}. Temporal non-stationarity and label delay in fraud detection are documented in \cite{dalpozzolo2014learned,jesus2022turning}.
 
 \section{Limitations}
-Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
+Scope and methodology limitations include: (1) one synthetic dataset (BAF) and one real dataset (IEEE-CIS) tested with a single model; (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
 
 \section{Future Work}
 The 0.4\% margin was tested retrospectively on BAF and should be confirmed on unseen data.
