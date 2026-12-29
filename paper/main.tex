@@ -58,32 +58,32 @@ Model & \texttt{test\_w1} Risk Range & \texttt{test\_w2} Risk Range & Mean Month
 
 We do not claim a causal mechanism for the rise in approved-set risk; higher overall fraud rates (e.g., $1.18\%$--$1.47\%$) are plausible contributors alongside score drift, or covariate shift.
 
-\section{Related Work}
-Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv \cite{geifman2017selective} and conformal risk control by Angelopoulos et al.\ \cite{angelopoulos2024crc}. Temporal non-stationarity and label delay in fraud detection are documented in \cite{dalpozzolo2014learned,jesus2022turning}.
+On BAF, a 0.4\% margin and Learn then Test reduced Month 7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month 6 labels were available.
 
-\section{Limitations}
-Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
+\begin{table}[t]
+\centering
+\caption{BAF remedies, seven models, pooled rules, averaged over
+models and seeds.}
+\begin{tabular}{lrrrr}
+\hline
+Rule & M7 approval & Holdout & M6 risk & M7 risk \\
+\hline
+Point & 77.8\% & 0.499\% & 0.520\% & 0.642\% \\
+Margin 0.4\% & 72.3\% & 0.423\% & 0.405\% & 0.568\% \\
+Learn then Test$^{*}$ & 68.8\% & 0.423\% & 0.424\% & 0.533\% \\
+Rolling & 77.8\% & 0.499\% & 0.520\% & 0.627\% \\
+ACI-style & 77.5\% & 0.499\% & 0.520\% & 0.620\% \\
+\hline
+\end{tabular}
 
-\section{Future Work}
-Evaluate a pre-committed safety margin (such as $\alpha_{\text{eff}} = 0.004$) prospectively on unseen future months before inspecting outcomes, since any margin assessment on Months~6--7 is retrospective. Further work should also test additional datasets and longer horizons. \begin{thebibliography}{9}
-\bibitem{geifman2017selective}
-Y.~Geifman and R.~El-Yaniv,
-``Selective classification for deep neural networks,''
-\emph{Advances in Neural Information Processing Systems}, 2017. \bibitem{angelopoulos2024crc}
-A.~N. Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and T.~Schuster,
-``Conformal risk control,''
-\emph{International Conference on Learning Representations (ICLR)}, 2024. \bibitem{dalpozzolo2014learned}
-A.~Dal Pozzolo, O.~Caelen, Y.-A. Le Borgne, S.~Waterschoot, and G.~Bontempi,
-``Learned lessons in credit card fraud detection from a practitioner perspective,''
-\emph{Expert Systems with Applications}, 2014. \bibitem{jesus2022turning}
-S.~Jesus et al.,
-``Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,''
-\emph{NeurIPS Datasets and Benchmarks}, 2022.
-\end{thebibliography}
+\footnotesize $^{*}$Approved nothing in 7 of 35 cases; risk
+averages the other 28.
+\end{table}
+
 \section{IEEE-CIS Cross-Dataset Results and Caveats}
 The BAF rise in risk did not replicate on IEEE-CIS. With a boosted-tree model, approved risk under the pooled point rule stayed near 0.5\% from holdout through both later periods. A 0.4\% margin kept average risk below 0.5\%, but lowered approval by about 9 percentage points in the final period. This analysis uses one model, 180 features and five split seeds.
 
-Across Month~5 point rules, 0 of 15 hgb cases rose clearly above zero (in contrast to BAF). The logistic regression baseline (\texttt{logreg}) was excluded after inspection showed it approved nothing under the pooled point, margin, and Learn then Test rules, so averaging across models is omitted. IEEE-CIS evaluation periods are Months~4 and~5. High abstention (\texttt{empty} in $[0.2, 0.6]$) still affects several seed/split cells, and the 0.4\% margin is reported strictly as a lower-risk / lower-approval operating point rather than a general fix for temporal drift.
+Across the pooled, calibration and selection point rules, none of 15 hgb cases in Month 5 showed a clear rise over holdout. The logistic regression baseline (\texttt{logreg}) was excluded after inspection showed it approved nothing under the pooled point, margin, and Learn then Test rules, so averaging across models is omitted. IEEE-CIS evaluation periods are Months~4 and~5. High abstention (\texttt{empty} in $[0.2, 0.6]$) still affects several seed/split cells, and the 0.4\% margin is reported strictly as a lower-risk / lower-approval operating point rather than a general fix for temporal drift.
 
 \begin{table}[t]
 \centering
@@ -100,6 +100,29 @@ Learn then Test$^{*}$ & 37.4\% & 0.457\% & 0.459\% & 0.456\% \\
 \end{tabular}
 \end{table}
 
-On BAF, a 0.4\% margin and Learn then Test reduced Month 7 risk at the cost of approvals, but neither kept average risk below 0.5\%. Rolling recalibration and an ACI-style update also remained above the limit, even assuming all Month 6 labels were available.
+\section{Related Work}
+Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv \cite{geifman2017selective} and conformal risk control by Angelopoulos et al.\ \cite{angelopoulos2024crc}. Temporal non-stationarity and label delay in fraud detection are documented in \cite{dalpozzolo2014learned,jesus2022turning}.
+
+\section{Limitations}
+Scope and methodology limitations include: (1) single synthetic dataset (BAF); (2) only two later evaluation windows (Months~6--7); (3) strong approval-rate differences (e.g., $12\%$--$16\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree models in Month~7); and (4) retrospective post-hoc exclusion of \texttt{mlp\_compact\_unweighted} ($<1\%$ approval).
+
+\section{Future Work}
+The 0.4\% margin was tested retrospectively on BAF and should be confirmed on unseen data.
+
+\begin{thebibliography}{9}
+\bibitem{geifman2017selective}
+Y.~Geifman and R.~El-Yaniv,
+``Selective classification for deep neural networks,''
+\emph{Advances in Neural Information Processing Systems}, 2017. \bibitem{angelopoulos2024crc}
+A.~N. Angelopoulos, S.~Bates, A.~Fisch, L.~Lei, and T.~Schuster,
+``Conformal risk control,''
+\emph{International Conference on Learning Representations (ICLR)}, 2024. \bibitem{dalpozzolo2014learned}
+A.~Dal Pozzolo, O.~Caelen, Y.-A. Le Borgne, S.~Waterschoot, and G.~Bontempi,
+``Learned lessons in credit card fraud detection from a practitioner perspective,''
+\emph{Expert Systems with Applications}, 2014. \bibitem{jesus2022turning}
+S.~Jesus et al.,
+``Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,''
+\emph{NeurIPS Datasets and Benchmarks}, 2022.
+\end{thebibliography}
 
 \end{document}
