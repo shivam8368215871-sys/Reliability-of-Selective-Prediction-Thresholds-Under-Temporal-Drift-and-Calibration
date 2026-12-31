@@ -149,6 +149,8 @@ Figure~\ref{fig:reweighting_split} illustrates this split: on BAF, the 95\% boot
 \section{Related Work}
 Selective classification and risk-controlled thresholding build on Geifman and El-Yaniv~\cite{geifman2017selective} and conformal risk control by Angelopoulos et al.~\cite{angelopoulos2024crc}. Our remedies draw on Learn then Test~\cite{angelopoulos2021learn} and adaptive conformal inference~\cite{gibbs2021adaptive}. Temporal non-stationarity and label delay in fraud detection are documented in~\cite{dalpozzolo2014learned,jesus2022turning}.
 
+Yeh et al.~\cite{yeh2026onlinecrc} study online conformal risk control with sublinear decision regret and long-run safety guarantees, including a credit card fraud experiment. Bai et al.~\cite{bai2025crcsgad} apply conformal risk control to supervised graph anomaly detection, and Zhang et al.~\cite{zhang2025labelshift} propose post-hoc label shift estimation through incremental prior updates. Our study is narrower: it is a retrospective audit of fixed and recalibrated thresholds across calendar windows, uses labels from later windows to separate the part of the risk change associated with the fraud rate, and proposes no new method or guarantee.
+
 \section{Limitations}
 Scope and methodology limitations include: (1) only the IEEE-CIS cross-dataset evaluation was restricted to a single model (\texttt{hgb}), whereas BAF spans the Phase~3 suite of nine distinct models (eight reported); (2) only two later evaluation windows (Months~6--7 on BAF); (3) strong approval-rate differences (e.g., a mean of $14\%$ for \texttt{logreg\_l2\_unweighted\_C1} vs.\ $\sim 90\%+$ for tree and torch MLP models in Month~7); and (4) post-hoc exclusion of the two identical compact MLP runs, which performed near chance.
 
