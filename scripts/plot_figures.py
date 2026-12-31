@@ -115,14 +115,14 @@ ax.scatter(x, total_delta, color="#111111", zorder=5, s=45, label="Net change (o
 ax.axhline(0, color="#333333", linewidth=1.0)
 
 for i, d in enumerate(total_delta):
-    offset = 0.014 if d >= 0 else -0.024
-    ax.text(i, d + offset, f"{d:+.3f} pp", ha="center", va="bottom" if d >= 0 else "top", fontsize=9, fontweight="bold")
+    top = max(rate_part[i], 0) + max(within_part[i], 0)
+    ax.text(i, top + 0.008, f"net {d:+.3f} pp", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
 ax.set_xticks(x)
 ax.set_xticklabels(labels)
 ax.set_ylabel("Risk Change from Holdout (percentage points)")
 ax.set_title("Decomposition of Approved-Risk Drift: Fraud Rate vs. Within-Class Approval", fontweight="bold")
-ax.set_ylim(-0.14, 0.19)
+ax.set_ylim(-0.14, 0.22)
 ax.grid(axis="y", linestyle=":", alpha=0.5)
 ax.legend(loc="upper left", ncol=3, fontsize=8.5, frameon=True, facecolor="white", framealpha=0.92)
 
